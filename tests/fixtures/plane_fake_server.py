@@ -1,4 +1,4 @@
-"""Servidor falso da API v1 do Plane para os testes de `plane-issue/scripts/plane.py`.
+"""Servidor falso da API v1 do Plane para os testes de `issue/scripts/plane.py`.
 
 Guarda os work items em memória, exige o header `X-API-Key` e registra cada requisição em
 `<estado>/requests.jsonl` para o teste conferir o que foi enviado.

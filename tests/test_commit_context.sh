@@ -2,7 +2,7 @@
 set -euo pipefail
 
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-script_path="${1:-$repo_dir/.codex/skills/commit-message/scripts/commit_context.sh}"
+script_path="${1:-$repo_dir/.codex/skills/commit/scripts/commit_context.sh}"
 fixture_root="$(mktemp -d "${TMPDIR:-/tmp}/commit-context-test.XXXXXX")"
 trap 'rm -rf -- "$fixture_root"' EXIT
 

@@ -1,4 +1,0 @@
-interface:
-  display_name: "Project Standards"
-  short_description: "Define, consulta e audita o padrão de código por arquitetura"
-  default_prompt: "Use $project-standards para descobrir o perfil de arquitetura deste projeto e aplicar, definir ou auditar o padrão de código."

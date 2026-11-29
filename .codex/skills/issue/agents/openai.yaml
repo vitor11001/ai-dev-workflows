@@ -1,0 +1,4 @@
+interface:
+  display_name: "Issue"
+  short_description: "Redige a issue e publica no Plane quando confirmado"
+  default_prompt: "Use $issue para redigir a issue desta task a partir da investigação e perguntar se deve publicar no Plane."

@@ -12,23 +12,23 @@ O repositório mantém dois conjuntos paralelos de skills com o mesmo conteúdo,
 ### `.codex/`
 
 - `.codex/AGENTS.md`: instruções globais para uso do Codex neste repositório.
-- `.codex/skills/python-implementation-workflow`: executa tarefas de programação Python ponta a ponta com mapeamento, implementação, testes e validação.
-- `.codex/skills/pr-description`: gera descrições de Pull Request com base no diff da branch atual. Também gera um título de PR e ignora arquivos de template de PR no contexto coletado.
-- `.codex/skills/python-tests`: cria, refatora e audita testes Python com `pytest`, com referências para Django com DRF e FastAPI com SQLModel async.
+- `.codex/skills/implement`: executa tarefas de programação Python ponta a ponta com mapeamento, implementação, testes e validação.
+- `.codex/skills/pr`: gera descrições de Pull Request com base no diff da branch atual. Também gera um título de PR e ignora arquivos de template de PR no contexto coletado.
+- `.codex/skills/tests`: cria, refatora e audita testes Python com `pytest`, com referências para Django com DRF e FastAPI com SQLModel async.
 - `.codex/skills/code-review`: revisa diffs e identifica riscos técnicos.
-- `.codex/skills/commit-message`: gera mensagens de commit com base no diff e no estilo dos commits recentes; só commita quando pedido.
+- `.codex/skills/commit`: gera mensagens de commit com base no diff e no estilo dos commits recentes; só commita quando pedido.
 - `.codex/skills/onboarding`: mapeia e resume um projeto rapidamente.
-- `.codex/skills/project-standards`: define, consulta e audita o padrão de código, com uma base por linguagem e um perfil por arquitetura (`django-drf`, `fastapi-sqlmodel`). A implementação, o plano e a review leem o perfil do projeto.
+- `.codex/skills/standards`: define, consulta e audita o padrão de código, com uma base por linguagem e um perfil por arquitetura (`django-drf`, `fastapi-sqlmodel`). A implementação, o plano e a review leem o perfil do projeto.
 - `.codex/skills/task`: ponto de entrada do fluxo; lê o sumário da task, mostra a etapa atual e roda a próxima skill.
 - `.codex/skills/investigate`: investiga uma demanda (bug, hotfix, feature, melhoria ou débito) e registra o estado atual do código e o sumário da task em `tmp/tasks/<ID>/`.
-- `.codex/skills/plane-issue`: redige a issue da task a partir da investigação e publica no Plane quando confirmado (script `scripts/plane.py`).
-- `.codex/skills/implementation-plan`: planeja a implementação da task: mapa de impacto, testes e andamento, com uma branch e um PR por task.
+- `.codex/skills/issue`: redige a issue da task a partir da investigação e publica no Plane quando confirmado (script `scripts/plane.py`).
+- `.codex/skills/planning`: planeja a implementação da task: mapa de impacto, testes e andamento, com uma branch e um PR por task.
 
 ### `.claude/`
 
 - `.claude/CLAUDE.md`: instruções globais para uso do Claude Code neste repositório.
 - `.claude/skills/*`: mesmas skills da pasta `.codex/`, adaptadas para o Claude Code (mesma estrutura `SKILL.md` com frontmatter).
-- `.claude/skills/codex-delegate`: exclusiva do Claude. Delega trabalho pesado ao Codex CLI (`codex exec`) em background e revisa o resultado, para economizar tokens do Claude.
+- `.claude/skills/delegate`: exclusiva do Claude. Delega trabalho pesado ao Codex CLI (`codex exec`) em background e revisa o resultado, para economizar tokens do Claude.
 - `.claude/permissions.json`: regras de `permissions.allow` que as skills precisam (ex.: `Bash(codex exec:*)`), aplicadas no `~/.claude/settings.json` pelo instalador.
 
 ## Instalação
@@ -103,12 +103,12 @@ Quando você pedir uma descrição de PR, o fluxo esperado deste repositório é
 Cada demanda (bug, hotfix, feature, melhoria ou débito) mora em `tmp/tasks/<ID>/` no repositório em que será resolvida, com `<ID>` igual ao ID do Plane ou `LOCAL-<slug>` enquanto não houver issue. Cada task vira uma branch (`feat/proj-123-<descrição>`, no padrão [Conventional Branch](https://conventionalbranch.org/)) e um PR:
 
 ```
-investigate ─► plane-issue ─► implementation-plan ─► python-implementation-workflow ─► simplify ─► code-review ─► pr-description
+investigate ─► issue ─► planning ─► implement ─► simplify ─► code-review ─► pr
 ```
 
 - `0-sumario.md` registra tipo, status, situação no Plane e uma linha datada por skill executada.
-- `investigate` é a base: `plane-issue` e `implementation-plan` a executam antes quando a investigação ainda não existe.
-- A issue no Plane é obrigatória antes do PR. `plane-issue` sempre pergunta antes de publicar e, ao publicar, renomeia a pasta e a branch de `LOCAL-<slug>` para o ID.
+- `investigate` é a base: `issue` e `planning` a executam antes quando a investigação ainda não existe.
+- A issue no Plane é obrigatória antes do PR. `issue` sempre pergunta antes de publicar e, ao publicar, renomeia a pasta e a branch de `LOCAL-<slug>` para o ID.
 
 ### Qual skill usar
 
@@ -117,12 +117,12 @@ Na dúvida, use `/task <ID>` (ou só `/task` na branch da task). Ela lê o `0-su
 | Quero... | Skill | Resultado |
 |---|---|---|
 | entender o problema ou o que já existe no código | `investigate` | `N-investigacao.md`: fatos, mapa do código e hipóteses, sem propor solução |
-| escrever ou publicar a issue no Plane | `plane-issue` | `N-issue-original.md` e a issue no Plane (o quê e por quê) |
-| decidir **como** fazer | `implementation-plan` | `N-plano-implementacao.md`: desenho, testes e perguntas |
-| escrever o código | `python-implementation-workflow` | branch com a implementação e os testes |
+| escrever ou publicar a issue no Plane | `issue` | `N-issue-original.md` e a issue no Plane (o quê e por quê) |
+| decidir **como** fazer | `planning` | `N-plano-implementacao.md`: desenho, testes e perguntas |
+| escrever o código | `implement` | branch com a implementação e os testes |
 | simplificar o código alterado (só no Claude Code) | `simplify` | ajustes de reuso, simplificação e eficiência aplicados, sem caça a bugs |
 | revisar a branch antes do PR | `code-review` | `N-code-review.md` com achados e veredito |
-| gerar título e descrição do PR | `pr-description` | `N-pr-body.md` |
+| gerar título e descrição do PR | `pr` | `N-pr-body.md` |
 
 Investigar levanta **o que existe**; planejar decide **o que fazer**; implementar **faz**. Cada skill termina com a linha `**Próximo passo:**`.
 
@@ -135,4 +135,4 @@ PLANE_WORKSPACE=<slug-do-workspace>
 PLANE_API_TOKEN_FILE=<caminho do arquivo com o token>
 ```
 
-O script `plane-issue/scripts/plane.py` lê o token desse arquivo e o envia só no header da API (Plane Cloud). `python3 -I .claude/skills/plane-issue/scripts/plane.py check` valida a configuração e lista os projetos.
+O script `issue/scripts/plane.py` lê o token desse arquivo e o envia só no header da API (Plane Cloud). `python3 -I .claude/skills/issue/scripts/plane.py check` valida a configuração e lista os projetos.

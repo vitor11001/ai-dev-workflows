@@ -52,8 +52,8 @@ O solicitante não é avisado quando o **gestor** rejeita o pedido de `reembolso
 EOF
 
 for script_path in \
-  "$repo_dir/.codex/skills/plane-issue/scripts/plane.py" \
-  "$repo_dir/.claude/skills/plane-issue/scripts/plane.py"; do
+  "$repo_dir/.codex/skills/issue/scripts/plane.py" \
+  "$repo_dir/.claude/skills/issue/scripts/plane.py"; do
   rm -f "$work_dir/requests.jsonl"
   plane() {
     PLANE_CONFIG="$work_dir/plane.env" python3 -I -B "$script_path" "$@"
@@ -108,7 +108,7 @@ for script_path in \
 
   # Markdown → HTML → Markdown preserva o padrão de issue (exemplo da skill, tabela, lista
   # numerada, blockquote e marcação inline): o `get` precisa devolver o que o `publish` enviou.
-  python3 -I -B - "$script_path" "$repo_dir/.codex/skills/plane-issue/references/plane-test.md" <<'PY' || fail "ida e volta Markdown/HTML alterou o texto"
+  python3 -I -B - "$script_path" "$repo_dir/.codex/skills/issue/references/plane-test.md" <<'PY' || fail "ida e volta Markdown/HTML alterou o texto"
 import importlib.util
 import sys
 

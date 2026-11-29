@@ -1,22 +1,22 @@
 ---
 name: investigate
-description: investiga uma demanda no código antes de decidir o que fazer com ela — bug, hotfix, feature nova, melhoria ou débito técnico — e registra o estado atual, o mapa do código e as hipóteses em tmp/tasks/<ID>/. use quando o usuário pedir para investigar, entender, analisar ou levantar o contexto de um problema, de uma funcionalidade nova ou de uma issue existente do Plane. é a base da plane-issue (redigir a issue) e da implementation-plan (planejar a implementação); não redige issue nem planeja solução.
+description: investiga uma demanda no código antes de decidir o que fazer com ela — bug, hotfix, feature nova, melhoria ou débito técnico — e registra o estado atual, o mapa do código e as hipóteses em tmp/tasks/<ID>/. use quando o usuário pedir para investigar, entender, analisar ou levantar o contexto de um problema, de uma funcionalidade nova ou de uma issue existente do Plane. é a base da issue (redigir a issue) e da planning (planejar a implementação); não redige issue nem planeja solução.
 ---
 
 # Investigação de Demanda
 
 ## Objetivo
 
-Registrar o que a demanda é e como o código está hoje, com evidência, antes de qualquer decisão de issue ou de implementação. A investigação responde "o que existe e onde"; a `plane-issue` responde "o que pedir" e a `implementation-plan` responde "como fazer".
+Registrar o que a demanda é e como o código está hoje, com evidência, antes de qualquer decisão de issue ou de implementação. A investigação responde "o que existe e onde"; a `issue` responde "o que pedir" e a `planning` responde "como fazer".
 
 ## Quando usar
 
 - "investiga esse bug" / "por que isso acontece?"
 - "quero implementar X; o que já existe?"
 - "analisa a issue PROJ-123 antes de começarmos"
-- Chamada pela `plane-issue` ou pela `implementation-plan` quando a pasta da task ainda não tem investigação.
+- Chamada pela `issue` ou pela `planning` quando a pasta da task ainda não tem investigação.
 
-Não use para corrigir: corrigir é da `python-implementation-workflow`, que começa desta investigação quando ela existe.
+Não use para corrigir: corrigir é da `implement`, que começa desta investigação quando ela existe.
 
 ## Fluxo
 
@@ -37,7 +37,7 @@ Toda task mora em `tmp/tasks/<identificador>/`, na raiz do repositório em que e
 
 - Issue existente no Plane: o ID exatamente como no Plane (ex.: `PROJ-123`). Confirmar com o usuário quando o ID vier só inferido do nome da branch.
 - Demanda sem issue no Plane: `LOCAL-<slug>`, com `slug` de 2 a 5 palavras em kebab-case descrevendo a demanda (ex.: `LOCAL-frete-gratis-acima-500`). Antes de criar, conferir com `ls tmp/tasks/` que o identificador não está em uso.
-- `LOCAL-<slug>` é provisório: toda task precisa de issue no Plane antes de abrir o PR. A issue é criada pela `plane-issue` ou informada pelo usuário.
+- `LOCAL-<slug>` é provisório: toda task precisa de issue no Plane antes de abrir o PR. A issue é criada pela `issue` ou informada pelo usuário.
 - Quando a task local ganhar ID no Plane: renomear a pasta para o ID, registrar `Identificador anterior: LOCAL-<slug>` no cabeçalho do sumário e renomear a branch da task, se já existir (ver "Branch").
 
 ### Branch
@@ -64,17 +64,17 @@ Todo arquivo começa com número e hífen, na ordem de criação; o nome diz o p
 |---|---|
 | `0-sumario.md` | todas as skills que tocam a pasta (sempre o primeiro) |
 | `N-investigacao.md` | `investigate` |
-| `N-issue-original.md` | `plane-issue` (texto redigido) ou `investigate` (cópia da issue do Plane) |
-| `N-plano-implementacao.md` | `implementation-plan` |
-| `N-exemplo-<assunto>.md` | `implementation-plan`, para apoiar uma decisão |
+| `N-issue-original.md` | `issue` (texto redigido) ou `investigate` (cópia da issue do Plane) |
+| `N-plano-implementacao.md` | `planning` |
+| `N-exemplo-<assunto>.md` | `planning`, para apoiar uma decisão |
 | `N-code-review.md` | `code-review` (um arquivo por rodada de revisão) |
-| `N-pr-body.md` | `pr-description` |
-| `N-matriz-testes.md` | `python-tests`, quando monta a matriz de cenários |
-| `codex/` | `codex-delegate` (só no Claude): briefing, relatórios e eventos de cada delegação. É rascunho de trabalho, sem número; o resultado vai para o sumário |
+| `N-pr-body.md` | `pr` |
+| `N-matriz-testes.md` | `tests`, quando monta a matriz de cenários |
+| `codex/` | `delegate` (só no Claude): briefing, relatórios e eventos de cada delegação. É rascunho de trabalho, sem número; o resultado vai para o sumário |
 
 ### Trabalho avulso, sem pasta da task
 
-Revisar o PR de outra pessoa, ou gerar texto fora do fluxo, não cria pasta da task nem sumário. O arquivo vai na raiz de `tmp/`, no padrão `tmp/<AAAAMMDD-HHMM>-<skill>-<slug>.md`, com a data de `date '+%Y%m%d-%H%M'` e o `slug` tirado da branch ou do assunto (ex.: `tmp/20261129-0330-pr-body-feat-proj-123.md`). A `codex-delegate` usa uma pasta no mesmo padrão: `tmp/<AAAAMMDD-HHMM>-codex-<slug>/`.
+Revisar o PR de outra pessoa, ou gerar texto fora do fluxo, não cria pasta da task nem sumário. O arquivo vai na raiz de `tmp/`, no padrão `tmp/<AAAAMMDD-HHMM>-<skill>-<slug>.md`, com a data de `date '+%Y%m%d-%H%M'` e o `slug` tirado da branch ou do assunto (ex.: `tmp/20261129-0330-pr-body-feat-proj-123.md`). A `delegate` usa uma pasta no mesmo padrão: `tmp/<AAAAMMDD-HHMM>-codex-<slug>/`.
 
 ### Pasta antiga em `tmp/plans/`
 
@@ -92,8 +92,8 @@ Se existir `tmp/plans/<identificador>/` e não existir `tmp/tasks/<identificador
 | Data e hora | Skill | O que fez | Arquivo |
 |---|---|---|---|
 | 2026-10-18 14:02 -03 | investigate | investigação iniciada, base `develop` @ `a1b2c3d` | `1-investigacao.md` |
-| 2026-10-18 14:40 -03 | plane-issue | issue redigida e publicada como PROJ-123 | `2-issue-original.md` |
-| 2026-10-18 15:10 -03 | implementation-plan | plano criado | `3-plano-implementacao.md` |
+| 2026-10-18 14:40 -03 | issue | issue redigida e publicada como PROJ-123 | `2-issue-original.md` |
+| 2026-10-18 15:10 -03 | planning | plano criado | `3-plano-implementacao.md` |
 ```
 
 - A data vem de `date '+%Y-%m-%d %H:%M %Z'`, executado na hora; nunca estimada de memória.
@@ -141,7 +141,7 @@ Toda investigação de tamanho médio ou maior (mais de um módulo, regra repeti
 - Papéis: `define`, `duplica`, `chama`, `testa`, `persiste`, `expõe` (API, schema, evento, relatório).
 - Registrar implementações irmãs da mesma regra: elas são as candidatas a divergir.
 - Incluir o que a mudança vai precisar respeitar: dados gravados, migrations aplicadas, consumidores da API, jobs agendados.
-- O mapa descreve o estado atual; a coluna "Efeito da mudança" é acrescentada pela `implementation-plan`.
+- O mapa descreve o estado atual; a coluna "Efeito da mudança" é acrescentada pela `planning`.
 
 ### Trabalho paralelo e falsos positivos
 
@@ -152,7 +152,7 @@ Toda investigação de tamanho médio ou maior (mais de um módulo, regra repeti
 
 Quando a demanda já for uma issue no Plane:
 
-1. Copiar a issue para `N-issue-original.md`. Com a configuração do Plane disponível, usar o script da skill `plane-issue` (`scripts/plane.py get <ID>`, resolvido a partir do diretório daquela skill); sem ela, pedir ao usuário para colar o texto.
+1. Copiar a issue para `N-issue-original.md`. Com a configuração do Plane disponível, usar o script da skill `issue` (`scripts/plane.py get <ID>`, resolvido a partir do diretório daquela skill); sem ela, pedir ao usuário para colar o texto.
 2. Montar a tabela `Premissa da issue | Estado atual | Onde (arquivo:linha)` para cada afirmação da issue que dependa do código.
 3. Concluir explicitamente: a issue continua válida, está parcialmente resolvida ou está obsoleta.
 4. Registrar problemas encontrados que a issue não menciona, separando o que cabe nela do que vira outra task.
