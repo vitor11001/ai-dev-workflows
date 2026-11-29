@@ -73,9 +73,12 @@ necessário não vira achado da branch, mas também não é descartado.
     agrupar), nome e coesão das unidades criadas são a entrega, não cosmética: seguir
     "Reorganização de código" em [references/review-surfaces.md](references/review-surfaces.md).
 16. Gravar a revisão entregue ao usuário. Com pasta da task, em
-    `tmp/tasks/<ID>/<próximo número>-code-review-pr-<n>.md`, e registre uma linha no
+    `tmp/tasks/<ID>/<próximo número>-code-review.md`, e registre uma linha no
     `0-sumario.md` com a data de `date '+%Y-%m-%d %H:%M %Z'`; sem pasta, em
-    `tmp/YYYYMMDD-HHMMSS-code-review-<slug>.md` na raiz revisada.
+    `tmp/<AAAAMMDD-HHMM>-code-review-<slug>.md` na raiz revisada ("Trabalho avulso" da
+    `investigate`). Com pasta, atualizar o
+    Status: `revisada` com veredito Aprovável ou Aprovável com ajustes menores,
+    `em implementação` quando pedir ajustes ou bloquear; Inconclusivo mantém o Status.
 
 ## Escopo e referências da revisão
 
@@ -190,6 +193,8 @@ altera o veredito da branch; deixar explícito que precisa de issue ou correçã
 10. `### Validações executadas` — incluir a defasagem da base e o resultado da simulação
     de merge.
 11. `### Veredito` — escolher exatamente uma opção definida acima.
+12. Com pasta da task, a linha `**Próximo passo:**` da skill `task` (seção "Linha de
+    próximo passo").
 
 Começar pelos achados quando o usuário pedir apenas “review”. Em segunda revisão,
 revalidar o estado atual e registrar quais achados anteriores foram corrigidos, permanecem

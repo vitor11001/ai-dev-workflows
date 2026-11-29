@@ -12,21 +12,23 @@ O repositório mantém dois conjuntos paralelos de skills com o mesmo conteúdo,
 ### `.codex/`
 
 - `.codex/AGENTS.md`: instruções globais para uso do Codex neste repositório.
-- `.codex/skills/python-implementation-workflow`: executa tarefas de programação Python ponta a ponta com mapeamento, implementação, testes e validação.
-- `.codex/skills/pr-description`: gera descrições de Pull Request com base no diff da branch atual. Também gera um título de PR e ignora arquivos de template de PR no contexto coletado.
-- `.codex/skills/python-tests`: cria, refatora e audita testes Python com `pytest`, com referências para Django com DRF e FastAPI com SQLModel async.
-- `.codex/skills/code-review`: revisa diffs e identifica riscos técnicos.
-- `.codex/skills/commit-message`: gera mensagens de commit com base no diff.
+- `.codex/skills/implement`: executa tarefas de programação ponta a ponta com mapeamento, implementação, testes e validação; ferramentas de cada linguagem em `references/languages/` (Python hoje).
+- `.codex/skills/pr`: gera título e descrição de Pull Request com base no diff da branch. O título segue Conventional Commits com o ID da issue no fim (`feat: descrição [PROJ-123]`); ignora templates de PR.
+- `.codex/skills/tests`: cria, refatora e audita testes com o processo comum a qualquer linguagem; referências por linguagem (Python com `pytest`) e por framework (Django com DRF, FastAPI com SQLModel async).
+- `.codex/skills/code-review`: revisa branch, diff ou PR com foco em bugs, regressões, segurança, contratos e testes, conferindo o perfil de padrão do projeto, e entrega achados com veredito.
+- `.codex/skills/commit`: gera mensagens de commit com base no diff e no estilo dos commits recentes; só commita quando pedido.
 - `.codex/skills/onboarding`: mapeia e resume um projeto rapidamente.
+- `.codex/skills/standards`: define, consulta e audita o padrão de código, com uma base por linguagem e um perfil por arquitetura (`django-drf`, `fastapi-sqlmodel`). Também é a fonte única da linguagem do projeto. A implementação, o plano, os testes e a review leem o perfil (ver "Padrão de código").
+- `.codex/skills/task`: ponto de entrada do fluxo; lê o sumário da task, mostra a etapa atual e roda a próxima skill.
 - `.codex/skills/investigate`: investiga uma demanda (bug, hotfix, feature, melhoria ou débito) e registra o estado atual do código e o sumário da task em `tmp/tasks/<ID>/`.
-- `.codex/skills/plane-issue`: redige a issue da task a partir da investigação e publica no Plane quando confirmado (script `scripts/plane.py`).
-- `.codex/skills/implementation-plan`: planeja a implementação da task: mapa de impacto, testes, divisão em PRs e andamento.
+- `.codex/skills/issue`: redige a issue da task a partir da investigação e publica no Plane quando confirmado (script `scripts/plane.py`).
+- `.codex/skills/planning`: planeja a implementação da task: mapa de impacto, testes e andamento, com uma branch e um PR por task.
 
 ### `.claude/`
 
 - `.claude/CLAUDE.md`: instruções globais para uso do Claude Code neste repositório.
 - `.claude/skills/*`: mesmas skills da pasta `.codex/`, adaptadas para o Claude Code (mesma estrutura `SKILL.md` com frontmatter).
-- `.claude/skills/codex-delegate`: exclusiva do Claude. Delega trabalho pesado ao Codex CLI (`codex exec`) em background e revisa o resultado, para economizar tokens do Claude.
+- `.claude/skills/delegate`: exclusiva do Claude. Delega trabalho pesado ao Codex CLI (`codex exec`) em background, com o Codex usando as mesmas skills (`implement`, `tests`, `standards`) e devolvendo um relatório JSON (`report-schema.json`); o Claude confere escopo e testes e revisa. Também pede ao Codex uma segunda opinião de review.
 - `.claude/permissions.json`: regras de `permissions.allow` que as skills precisam (ex.: `Bash(codex exec:*)`), aplicadas no `~/.claude/settings.json` pelo instalador.
 
 ## Instalação
@@ -82,31 +84,89 @@ O modo symlink também remove links que apontam para uma skill deste repositóri
 
 Assim, uma skill nova ganha link, uma skill removida perde o link, uma permissão nova de `.claude/permissions.json` entra no `settings.json`, e as skills acompanham a branch atual. Os hooks só agem na ferramenta já instalada por symlink; instalação por cópia não é alterada. Só são impressas mudanças efetivas (`[claude] link criado: ...`).
 
+Não há hook de commit: uma skill criada num commit só ganha link na próxima troca de branch, merge ou rebase. Para criar o link na hora, rode `./scripts/sync-skill-links.sh`.
+
+### Skills renomeadas
+
+Em novembro de 2026 as skills ganharam nomes curtos. Instalação por symlink se atualiza sozinha pelos hooks; instalação por cópia precisa rodar o `./install.sh` de novo e apagar as pastas antigas em `~/.<codex|claude>/skills/`.
+
+| Nome antigo | Nome novo |
+|---|---|
+| `python-implementation-workflow` | `implement` |
+| `implementation-plan` | `planning` |
+| `python-tests` | `tests` |
+| `project-standards` | `standards` |
+| `pr-description` | `pr` |
+| `commit-message` | `commit` |
+| `plane-issue` | `issue` |
+| `codex-delegate` | `delegate` |
+
 ## Uso
 
 Depois da instalação, as skills ficam disponíveis no diretório de skills correspondente à ferramenta (`~/.codex/skills/` ou `~/.claude/skills/`).
 
-As skills são acionadas pelo agente quando o pedido corresponder ao objetivo de cada uma. Também é possível invocá-las explicitamente pelo nome.
-
-Quando você pedir uma descrição de PR, o fluxo esperado deste repositório é:
-
-1. Coletar o contexto da branch atual.
-2. Ignorar arquivos de template de PR durante a coleta de contexto.
-3. Gerar um título objetivo com base no diff.
-4. Gerar uma descrição objetiva com base no diff.
-5. Escrever o resultado em `pr_body.md`, com o título separado da descrição no mesmo arquivo.
+As skills são acionadas pelo agente quando o pedido corresponder ao objetivo de cada uma. Também é possível invocá-las explicitamente pelo nome (`/implement` no Claude Code, `$implement` no Codex). Para o trabalho do dia a dia, comece por "Fluxo de uma task".
 
 ## Fluxo de uma task
 
-Cada demanda (bug, hotfix, feature, melhoria ou débito) mora em `tmp/tasks/<ID>/` no repositório em que será resolvida, com `<ID>` igual ao ID do Plane ou `LOCAL-<slug>` enquanto não houver issue:
+Cada demanda (bug, hotfix, feature, melhoria ou débito) mora em `tmp/tasks/<ID>/` no repositório em que será resolvida, com `<ID>` igual ao ID do Plane ou `LOCAL-<slug>` enquanto não houver issue. Cada task vira uma branch (`feat/proj-123-<descrição>`, no padrão [Conventional Branch](https://conventionalbranch.org/)) e um PR:
 
 ```
-investigate ─► plane-issue (opcional) ─► implementation-plan ─► python-implementation-workflow ─► code-review ─► pr-description
+investigate ─► issue ─► planning ─► implement ─► simplify ─► code-review ─► pr
 ```
 
 - `0-sumario.md` registra tipo, status, situação no Plane e uma linha datada por skill executada.
-- `investigate` é a base: `plane-issue` e `implementation-plan` a executam antes quando a investigação ainda não existe.
-- `plane-issue` sempre pergunta antes de publicar; muita correção não vai para o Plane.
+- `investigate` é a base: `issue` e `planning` a executam antes quando a investigação ainda não existe.
+- A issue no Plane é obrigatória antes do PR. `issue` sempre pergunta antes de publicar e, ao publicar, renomeia a pasta e a branch de `LOCAL-<slug>` para o ID.
+
+### Qual skill usar
+
+Na dúvida, use `/task <ID>` (ou só `/task` na branch da task). Ela lê o `0-sumario.md`, diz em que etapa a task está e roda a próxima skill depois da sua confirmação. Para ir direto a uma etapa:
+
+| Quero... | Skill | Resultado |
+|---|---|---|
+| entender o problema ou o que já existe no código | `investigate` | `N-investigacao.md`: fatos, mapa do código e hipóteses, sem propor solução |
+| escrever ou publicar a issue no Plane | `issue` | `N-issue-original.md` e a issue no Plane (o quê e por quê) |
+| decidir **como** fazer | `planning` | `N-plano-implementacao.md`: desenho, testes e perguntas |
+| escrever o código | `implement` | branch com a implementação e os testes |
+| simplificar o código alterado (só no Claude Code) | `simplify` | ajustes de reuso, simplificação e eficiência aplicados, sem caça a bugs |
+| revisar a branch antes do PR | `code-review` | `N-code-review.md` com achados e veredito |
+| gerar título e descrição do PR | `pr` | `N-pr-body.md` |
+
+Fora do fluxo da task:
+
+| Quero... | Skill | Resultado |
+|---|---|---|
+| definir ou ajustar o padrão de um tipo de projeto | `standards` (modo definir) | perfil em `standards/references/architectures/` |
+| saber quão longe um projeto está do padrão | `standards` (modo auditar) | tabela de diferenças; cada uma aprovada vira task de débito |
+| criar, refatorar ou auditar testes avulsos | `tests` | testes no padrão da linguagem e do framework |
+| gerar a mensagem de commit (ou commitar, se pedir) | `commit` | mensagem no estilo dos commits recentes |
+| delegar trabalho mecânico ao Codex (só no Claude Code) | `delegate` | diff do Codex revisado pelo Claude |
+| entender um projeto novo | `onboarding` | resumo de stack, estrutura, comandos e riscos |
+
+Investigar levanta **o que existe**; planejar decide **o que fazer**; implementar **faz**. Cada skill termina com a linha `**Próximo passo:**`.
+
+## Padrão de código
+
+A skill `standards` guarda o padrão em duas camadas:
+
+- **Base da linguagem** (`standards/references/languages/<linguagem>.md`): regras de qualquer projeto daquela linguagem (tipagem, imports, idioma, tamanho de funções).
+- **Perfil de arquitetura** (`standards/references/architectures/<perfil>.md`): camadas, pastas, onde mora a regra de negócio e a camada de cada teste. Hoje: `django-drf` e `fastapi-sqlmodel`.
+
+Cada regra tem uma força: **sempre** vale em qualquer projeto; **preferido** cede ao padrão consistente que o projeto já segue durante uma task e aparece como diferença na auditoria. A `planning` desenha, a `implement` escreve (com o TDD já na camada certa), a `tests` testa e a `code-review` revisa contra o mesmo perfil.
+
+### Perfil de um projeto
+
+A skill descobre o perfil nesta ordem:
+
+1. uma linha `Perfil de padrão: <perfil>` no `AGENTS.md` ou no `CLAUDE.md` do projeto;
+2. os sinais do perfil (ex.: `manage.py` e `rest_framework` → `django-drf`);
+3. pergunta, quando nenhum ou mais de um perfil bate.
+
+### Acrescentar uma linguagem ou um perfil
+
+- **Linguagem nova** (ex.: Rust, Go): criar `references/languages/<linguagem>.md` com o mesmo nome nas três skills (`standards` para o padrão de código, `implement` para ferramentas e comandos, `tests` para o padrão de testes) e trocar "sem referência ainda" na tabela "Linguagem do projeto" da `standards`. O teste do espelho falha se faltar uma das três.
+- **Perfil novo** (ex.: `rust-axum`): partir de `standards/references/architectures/_template.md`, de preferência pelo modo definir da `standards`, e acrescentar a linha na tabela de perfis do `SKILL.md`.
 
 ### Configuração do Plane
 
@@ -117,4 +177,20 @@ PLANE_WORKSPACE=<slug-do-workspace>
 PLANE_API_TOKEN_FILE=<caminho do arquivo com o token>
 ```
 
-O script `plane-issue/scripts/plane.py` lê o token desse arquivo e o envia só no header da API (Plane Cloud). `python3 -I .claude/skills/plane-issue/scripts/plane.py check` valida a configuração e lista os projetos.
+O script `issue/scripts/plane.py` lê o token desse arquivo e o envia só no header da API (Plane Cloud). `python3 -I .claude/skills/issue/scripts/plane.py check` valida a configuração e lista os projetos.
+
+## Testes do repositório
+
+```bash
+for t in tests/*.sh; do bash "$t"; done
+```
+
+| Teste | O que confere |
+|---|---|
+| `test_skill_mirrors.sh` | `.claude/skills` e `.codex/skills` iguais (exceto `agents/` e a `delegate`), seções obrigatórias das skills, perfis completos, cada linguagem com referência nas três skills |
+| `test_code_review_skill.sh` e `test_review_context.sh` | regras da `code-review` e o script de contexto dela |
+| `test_commit_context.sh` | o script de contexto da `commit` (diff, stage, arquivos novos, corte de diff grande) |
+| `test_plane_script.sh` | o `plane.py` da `issue`, contra um servidor falso |
+| `test_install_symlink.sh` | instalação por symlink e sincronização pelos hooks |
+
+Os testes usam repositórios descartáveis e nunca acessam o remoto nem o Plane reais.

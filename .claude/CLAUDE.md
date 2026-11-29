@@ -14,13 +14,15 @@
 
 ## Skills disponíveis em `.claude/skills`
 
-- `python-implementation-workflow`: executa tarefas de programação Python ponta a ponta com mapeamento, implementação, testes e validação.
-- `pr-description`: gera descrições de pull request com base no diff da branch atual.
-- `python-tests`: cria, refatora e audita testes Python com `pytest`, com referências para Django com DRF e FastAPI com SQLModel async.
+- `implement`: executa tarefas de programação ponta a ponta com mapeamento, implementação, testes e validação; ferramentas de cada linguagem em `references/languages/` (Python hoje).
+- `pr`: gera descrições de pull request com base no diff da branch atual.
+- `tests`: cria, refatora e audita testes com o processo comum a qualquer linguagem; referências por linguagem (Python com `pytest`) e por framework (Django com DRF, FastAPI com SQLModel async).
 - `code-review`: revisa diffs, branches e arquivos alterados com foco em bugs, regressões e riscos.
-- `commit-message`: gera mensagens de commit com base nas alterações atuais.
+- `commit`: gera mensagens de commit com base nas alterações atuais.
 - `onboarding`: analisa e resume a estrutura, arquitetura e convenções do projeto.
+- `standards`: define, consulta e audita o padrão de código, com uma base por linguagem e um perfil por arquitetura (`django-drf`, `fastapi-sqlmodel`).
+- `task`: ponto de entrada do fluxo de uma task; lê o `0-sumario.md`, mostra a etapa atual e roda a próxima skill.
 - `investigate`: investiga uma demanda (bug, hotfix, feature, melhoria ou débito) e registra o estado atual do código e o sumário da task em `tmp/tasks/<ID>/`.
-- `plane-issue`: redige a issue da task a partir da investigação e publica no Plane quando confirmado.
-- `implementation-plan`: planeja a implementação da task (mapa de impacto, testes, divisão em PRs e andamento).
-- `codex-delegate`: delega trabalho pesado ao Codex CLI (`codex exec`) e revisa o resultado, para economizar tokens do Claude. Exclusiva do Claude.
+- `issue`: redige a issue da task a partir da investigação e publica no Plane quando confirmado.
+- `planning`: planeja a implementação da task (mapa de impacto, testes e andamento, com um PR por task).
+- `delegate`: delega trabalho pesado ao Codex CLI (`codex exec`) e revisa o resultado, para economizar tokens do Claude. Exclusiva do Claude.

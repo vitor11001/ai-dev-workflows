@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Relatório de delegação ao Codex",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "summary", "files_changed", "decisions", "tests", "pending"],
+  "properties": {
+    "status": {
+      "type": "string",
+      "enum": ["done", "partial", "blocked"],
+      "description": "done: critérios de aceite atendidos; partial: parte feita; blocked: não foi possível avançar."
+    },
+    "summary": {
+      "type": "string",
+      "description": "O que foi feito, em até 3 frases."
+    },
+    "files_changed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "reason"],
+        "properties": {
+          "path": { "type": "string" },
+          "reason": { "type": "string", "description": "Por que o arquivo mudou, em uma frase." }
+        }
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Decisões tomadas fora do briefing. Vazio quando não houver."
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["command", "phase", "result"],
+        "properties": {
+          "command": { "type": "string" },
+          "phase": { "type": "string", "enum": ["red", "green", "final"] },
+          "result": { "type": "string", "description": "Resultado real, ex.: 'falhou: frete 25.00 != 0' ou '3 passaram'." }
+        }
+      }
+    },
+    "pending": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Dúvidas, pendências e o que ficou fora do escopo. Vazio quando não houver."
+    }
+  }
+}

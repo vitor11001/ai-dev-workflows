@@ -1,0 +1,4 @@
+interface:
+  display_name: "Planning"
+  short_description: "Planeja a implementação da task em Markdown"
+  default_prompt: "Use $planning para planejar a implementação desta task em tmp/tasks/<ID>/, a partir da investigação, registrando mapa de impacto, testes, decisões e andamento, com uma branch e um PR por task."

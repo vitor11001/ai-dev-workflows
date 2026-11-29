@@ -30,6 +30,10 @@ Carregar apenas as seções tocadas pelo diff.
 
 ## Qualidade estrutural
 
+As regras de convenção e arquitetura são as do perfil do projeto, carregado pela skill
+`standards` (modo consultar). Regra **sempre** violada é achado de convenção;
+regra **preferido** só é achado quando o projeto não segue outro padrão consistente.
+
 Reportar nomes fora do idioma exigido, tipos vagos, função grande, duplicação, comentário
 obsoleto ou fronteira ruim apenas quando houver regra explícita ou impacto de manutenção.
 Preferir risco funcional a preferência pessoal.
