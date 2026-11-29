@@ -94,7 +94,7 @@ Se existir `tmp/plans/<identificador>/` e não existir `tmp/tasks/<identificador
 - Uma linha por execução, em uma frase; o detalhe fica no arquivo da etapa. Linhas antigas nunca são editadas nem removidas.
 - Cabeçalho, atualizado por quem mudar o estado:
   - **Tipo:** `bug`, `hotfix`, `feature`, `melhoria` ou `débito`.
-  - **Status:** `investigando`, `investigada`, `issue redigida`, `publicada`, `planejada`, `em implementação`, `em review`, `concluída` ou `descartada`.
+  - **Status:** `investigando`, `investigada`, `issue redigida`, `publicada`, `planejada`, `em implementação`, `implementada`, `revisada`, `em review`, `concluída` ou `descartada`. A skill `task` usa o Status para escolher a próxima etapa.
   - **Plane:** `não publicado`, `publicado (<link>)` ou `existente (<link>)`.
 
 ## Tipos
@@ -185,7 +185,7 @@ Quando outra skill encontrar uma investigação existente, ela confere a defasag
 
 ## Resposta final
 
-Entregue em tabelas Markdown, com uma frase de resumo antes e a recomendação de próximo passo depois (normalmente `plane-issue` ou `implementation-plan`):
+Entregue em tabelas Markdown, com uma frase de resumo antes:
 
 | Item | Detalhe |
 |---|---|
@@ -194,7 +194,7 @@ Entregue em tabelas Markdown, com uma frase de resumo antes e a recomendação d
 | Conclusão | causa provável, encaixe da feature ou validade da issue, em uma frase |
 | Hipóteses abertas | o que não foi confirmado e como confirmar |
 
-Depois, o mapa do código atual quando existir. Não cole a investigação inteira, salvo pedido.
+Depois, o mapa do código atual quando existir. Não cole a investigação inteira, salvo pedido. Terminar com a linha `**Próximo passo:**` da skill `task` (seção "Linha de próximo passo").
 
 ## Critérios de revisão
 

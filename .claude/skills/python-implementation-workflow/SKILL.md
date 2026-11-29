@@ -80,7 +80,7 @@ Fora do ciclo:
 
 Ao terminar a implementação:
 
-- Registrar no sumário uma linha ao iniciar e outra ao concluir a implementação (Status `em implementação`), com a branch.
+- Registrar no sumário uma linha ao iniciar (Status `em implementação`) e outra ao concluir (Status `implementada`), com a branch.
 - Se a task ainda for `LOCAL-<slug>`, avisar que o PR só pode ser aberto depois que a issue existir no Plane (`plane-issue`), com a pasta e a branch renomeadas para o ID.
 - Atualizar a seção "Andamento" do plano com branch, commits, o que foi feito, validações executadas e pendências.
 - Registrar a evidência de cada ciclo TDD em uma linha, sem colar a saída do `pytest`: `<comportamento>: RED <comando> → falhou (<motivo>); GREEN passou`.
@@ -189,7 +189,7 @@ Antes de entregar:
 
 ## Resposta final
 
-Entregue a resposta final em tabelas Markdown. Texto fora das tabelas só para uma frase de resumo no início e a recomendação de próximo passo no fim.
+Entregue a resposta final em tabelas Markdown. Texto fora das tabelas só para uma frase de resumo no início e a linha `**Próximo passo:**` da skill `task` no fim.
 
 **Entrega** — uma linha por item; omitir a que não se aplicar:
 

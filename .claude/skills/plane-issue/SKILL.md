@@ -126,7 +126,7 @@ Se a configuração não existir, mostrar este modelo e pedir ao usuário para c
 | Checklist | conferido pelo script, ou o motivo de não ter sido |
 | Desdobramentos | tasks sugeridas fora do recorte, uma por linha |
 
-Antes da tabela, mostrar título e corpo completos da issue. Depois, recomendar o próximo passo (normalmente `implementation-plan`).
+Antes da tabela, mostrar título e corpo completos da issue. Terminar com a linha `**Próximo passo:**` da skill `task` (seção "Linha de próximo passo").
 
 ## Não fazer
 

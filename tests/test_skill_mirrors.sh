@@ -33,6 +33,21 @@ for section in '## Mapa de impacto' '## Premissas não verificadas' '## Revisão
   grep -Fq "$section" "$codex_skills/implementation-plan/SKILL.md"
 done
 
+# A task escolhe a próxima etapa pelo Status; toda skill do fluxo termina apontando para ela.
+for section in '## Etapas' '## Linha de próximo passo'; do
+  grep -Fq "$section" "$codex_skills/task/SKILL.md"
+done
+for status in implementada revisada; do
+  grep -Fq "| \`$status\` |" "$codex_skills/task/SKILL.md"
+  grep -Fq "\`$status\`" "$codex_skills/investigate/SKILL.md"
+done
+for skill_name in investigate plane-issue implementation-plan python-implementation-workflow code-review pr-description; do
+  if ! grep -Fq '**Próximo passo:**' "$codex_skills/$skill_name/SKILL.md"; then
+    printf '%s não termina com a linha de próximo passo\n' "$skill_name" >&2
+    exit 1
+  fi
+done
+
 # A investigate é dona da pasta da task, do sumário e dos tipos de demanda.
 for section in '## Pasta da task' '## Sumário' '## Tipos' '### Mapa do código atual' '## Issue existente' '## Investigação desatualizada'; do
   grep -Fq "$section" "$codex_skills/investigate/SKILL.md"

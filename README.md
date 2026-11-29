@@ -18,6 +18,7 @@ O repositório mantém dois conjuntos paralelos de skills com o mesmo conteúdo,
 - `.codex/skills/code-review`: revisa diffs e identifica riscos técnicos.
 - `.codex/skills/commit-message`: gera mensagens de commit com base no diff e no estilo dos commits recentes; só commita quando pedido.
 - `.codex/skills/onboarding`: mapeia e resume um projeto rapidamente.
+- `.codex/skills/task`: ponto de entrada do fluxo; lê o sumário da task, mostra a etapa atual e roda a próxima skill.
 - `.codex/skills/investigate`: investiga uma demanda (bug, hotfix, feature, melhoria ou débito) e registra o estado atual do código e o sumário da task em `tmp/tasks/<ID>/`.
 - `.codex/skills/plane-issue`: redige a issue da task a partir da investigação e publica no Plane quando confirmado (script `scripts/plane.py`).
 - `.codex/skills/implementation-plan`: planeja a implementação da task: mapa de impacto, testes e andamento, com uma branch e um PR por task.
@@ -101,12 +102,28 @@ Quando você pedir uma descrição de PR, o fluxo esperado deste repositório é
 Cada demanda (bug, hotfix, feature, melhoria ou débito) mora em `tmp/tasks/<ID>/` no repositório em que será resolvida, com `<ID>` igual ao ID do Plane ou `LOCAL-<slug>` enquanto não houver issue. Cada task vira uma branch (`feat/proj-123-<descrição>`, no padrão [Conventional Branch](https://conventionalbranch.org/)) e um PR:
 
 ```
-investigate ─► plane-issue ─► implementation-plan ─► python-implementation-workflow ─► code-review ─► pr-description
+investigate ─► plane-issue ─► implementation-plan ─► python-implementation-workflow ─► simplify ─► code-review ─► pr-description
 ```
 
 - `0-sumario.md` registra tipo, status, situação no Plane e uma linha datada por skill executada.
 - `investigate` é a base: `plane-issue` e `implementation-plan` a executam antes quando a investigação ainda não existe.
 - A issue no Plane é obrigatória antes do PR. `plane-issue` sempre pergunta antes de publicar e, ao publicar, renomeia a pasta e a branch de `LOCAL-<slug>` para o ID.
+
+### Qual skill usar
+
+Na dúvida, use `/task <ID>` (ou só `/task` na branch da task). Ela lê o `0-sumario.md`, diz em que etapa a task está e roda a próxima skill depois da sua confirmação. Para ir direto a uma etapa:
+
+| Quero... | Skill | Resultado |
+|---|---|---|
+| entender o problema ou o que já existe no código | `investigate` | `N-investigacao.md`: fatos, mapa do código e hipóteses, sem propor solução |
+| escrever ou publicar a issue no Plane | `plane-issue` | `N-issue-original.md` e a issue no Plane (o quê e por quê) |
+| decidir **como** fazer | `implementation-plan` | `N-plano-implementacao.md`: desenho, testes e perguntas |
+| escrever o código | `python-implementation-workflow` | branch com a implementação e os testes |
+| simplificar o código alterado (só no Claude Code) | `simplify` | ajustes de reuso, simplificação e eficiência aplicados, sem caça a bugs |
+| revisar a branch antes do PR | `code-review` | `N-code-review.md` com achados e veredito |
+| gerar título e descrição do PR | `pr-description` | `N-pr-body.md` |
+
+Investigar levanta **o que existe**; planejar decide **o que fazer**; implementar **faz**. Cada skill termina com a linha `**Próximo passo:**`.
 
 ### Configuração do Plane
 

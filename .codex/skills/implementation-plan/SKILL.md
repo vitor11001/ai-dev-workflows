@@ -244,4 +244,4 @@ Entregue em tabelas Markdown, com uma frase de resumo antes e as perguntas pende
 | Decisões adicionadas | uma por linha |
 | Perguntas pendentes | as do próximo bloco, numeradas |
 
-Não colar o documento inteiro, a menos que o usuário peça.
+Não colar o documento inteiro, a menos que o usuário peça. Terminar com a linha `**Próximo passo:**` da skill `task` (seção "Linha de próximo passo").
