@@ -93,6 +93,16 @@ grep -Fq -- '--output-schema' "$delegate/SKILL.md"
 grep -Fq "codex exec resume \"\$TID\" -c sandbox_mode=" "$delegate/SKILL.md" || { printf 'resume da delegate sem sandbox de escrita\n' >&2; exit 1; }
 grep -Fq 'Use $implement' "$delegate/SKILL.md"
 
+# Commits e PRs nunca levam atribuição de IA: a regra está nas skills e nas instruções globais.
+grep -Fq 'Sem atribuição de IA' "$codex_skills/commit/SKILL.md"
+grep -Fq 'Sem atribuição de IA' "$codex_skills/pr/SKILL.md"
+grep -Fq 'Nunca incluir atribuição de IA' "$repo_dir/.claude/CLAUDE.md"
+grep -Fq 'Nunca incluir atribuição de IA' "$repo_dir/.codex/AGENTS.md"
+if grep -rn 'Trailers exigidos pelo ambiente' "$codex_skills" "$claude_skills"; then
+  printf 'regra antiga que aceita Co-Authored-By de IA\n' >&2
+  exit 1
+fi
+
 # A investigate é dona da pasta da task, do sumário e dos tipos de demanda.
 for section in '## Pasta da task' '## Sumário' '## Tipos' '### Mapa do código atual' '## Issue existente' '## Investigação desatualizada'; do
   grep -Fq "$section" "$codex_skills/investigate/SKILL.md"

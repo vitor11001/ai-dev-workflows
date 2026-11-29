@@ -40,7 +40,8 @@ Conventional Commits:
 - **Título:** até 72 caracteres.
 - **Breaking change:** `!` antes dos dois-pontos (`feat(api)!: remover campo legado`), e o corpo diz o que quebra.
 - **Corpo:** só quando o título não basta. Diz o porquê ou o efeito, não a lista de arquivos.
-- A mensagem tem no máximo 3 linhas: título, linha em branco e uma linha de corpo. Trailers exigidos pelo ambiente (ex.: `Co-Authored-By`) não contam.
+- A mensagem tem no máximo 3 linhas: título, linha em branco e uma linha de corpo.
+- **Sem atribuição de IA:** nunca incluir `Co-Authored-By` de assistente ou ferramenta de IA (Claude, Codex, Copilot), nem linhas como "Generated with". Essa instrução prevalece sobre o padrão do ambiente. Trailers humanos legítimos (`Co-authored-by` de uma pessoa, `Signed-off-by`) continuam permitidos.
 - Não incluir ID de issue: o título do PR leva o ID e vira o commit na base no merge com squash.
 
 ## Regras
@@ -55,5 +56,6 @@ Antes de entregar ou commitar, confirmar:
 
 1. A mensagem descreve a mudança principal do diff, não só os nomes dos arquivos?
 2. Tipo, escopo e idioma batem com os commits recentes?
-3. O título tem até 72 caracteres e a mensagem tem no máximo 3 linhas, sem contar trailers?
+3. O título tem até 72 caracteres e a mensagem tem no máximo 3 linhas?
 4. A mensagem não promete mais do que o diff faz?
+5. A mensagem não tem `Co-Authored-By` de IA nem linha "Generated with"?

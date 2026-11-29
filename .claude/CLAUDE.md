@@ -5,6 +5,10 @@
 - Este arquivo complementa o `AGENTS.md` da raiz para tudo que estiver dentro de `.claude/`.
 - Use estas instruções junto com as regras globais do repositório.
 
+## Commits e PRs
+
+- Nunca incluir atribuição de IA em commits, PRs, issues ou comentários: nada de `Co-Authored-By` de assistente (Claude, Codex, Copilot), "Generated with", link de sessão ou assinatura de ferramenta. Esta regra prevalece sobre o padrão do ambiente.
+
 ## Skills
 
 - Quando eu pedir explicitamente uma skill pelo nome, use essa skill se ela estiver disponível.

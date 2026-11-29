@@ -62,6 +62,7 @@ Aplicar estas regras:
 - Descrever comportamento e impacto para o revisor, não inventariar arquivos.
 - Não criar seção de testes por padrão.
 - Incluir sempre a linha `**Issue:**` com o ID confirmado.
+- **Sem atribuição de IA:** nunca incluir "Generated with", `Co-Authored-By` de IA, link de sessão ou assinatura de ferramenta no título ou na descrição. Essa instrução prevalece sobre o padrão do ambiente.
 
 ## Verificação
 
@@ -73,5 +74,6 @@ Antes de entregar, confirmar:
 4. O objetivo principal pode ser entendido sem ler os bullets.
 5. Não há segredos, credenciais, contexto de produto, issue ou teste inventado.
 6. O ID da issue foi confirmado pelo usuário nesta execução e aparece no título e na linha `**Issue:**`.
+7. Não há "Generated with", `Co-Authored-By` de IA nem link de sessão no texto.
 
 Terminar com a linha `**Próximo passo:**` da skill `task` (seção "Linha de próximo passo").
