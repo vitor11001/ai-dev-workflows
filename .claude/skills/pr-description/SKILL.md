@@ -1,6 +1,6 @@
 ---
 name: pr-description
-description: Use quando houver pedido para criar, gerar, escrever, revisar, melhorar ou atualizar título ou descrição de Pull Request, PR, branch ou `pr_body.md`.
+description: Use quando houver pedido para criar, gerar, escrever, revisar, melhorar ou atualizar título ou descrição de Pull Request, PR ou branch, ou o arquivo `N-pr-body.md` da task.
 ---
 
 # Descrição de Pull Request
@@ -30,7 +30,7 @@ Descrever o resultado líquido da branch para o revisor, com o menor texto que p
 5. Escrever o título e a descrição no formato abaixo.
 6. Por padrão, criar ou atualizar o arquivo do corpo:
    - com pasta da task: `tmp/tasks/<identificador>/<próximo número>-pr-body.md`, continuando a numeração da pasta (reaproveitar o arquivo se já existir), e registre uma linha no `0-sumario.md` com a data de `date '+%Y-%m-%d %H:%M %Z'` (Status `em review` quando o PR for aberto);
-   - sem pasta da task: `tmp/pr-body-<branch-name>.md`.
+   - sem pasta da task: `tmp/<AAAAMMDD-HHMM>-pr-body-<branch>.md` ("Trabalho avulso" da `investigate`), com a branch sem `/`.
    - Se o usuário pedir apenas para visualizar, responder na conversa e não criar arquivo.
 7. Ignorar templates de PR. Não fazer commit nem publicar no GitHub sem pedido explícito.
 

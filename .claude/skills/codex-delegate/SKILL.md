@@ -32,7 +32,7 @@ Não delegar (fazer direto):
 - Confirmar que é repositório git e anotar o estado: `git status --short` e `git rev-parse HEAD`.
   Se houver alterações não commitadas do usuário, avisar antes — o diff do Codex vai se misturar.
 - Criar a pasta de trabalho: `tmp/tasks/<ID>/codex/` quando houver ID de task; senão
-  `tmp/codex/<AAAAMMDD-HHMM>-<slug>/`. Garantir que `tmp/` está ignorado pelo git.
+  `tmp/<AAAAMMDD-HHMM>-codex-<slug>/` ("Trabalho avulso" da `investigate`). Garantir que `tmp/` está ignorado pelo git.
 
 ### 2. Escrever o briefing (`brief.md`)
 
@@ -106,7 +106,9 @@ Após 2 rodadas sem convergir, ou se o ajuste restante for pequeno, o Claude cor
 ### 6. Fechar
 
 Reportar ao usuário em poucas linhas: o que foi delegado, o que o Codex fez, o que o Claude
-revisou/corrigiu, resultado dos testes e pendências. Não commitar sem pedido explícito.
+revisou/corrigiu, resultado dos testes e pendências. Com pasta da task, registrar uma linha
+no `0-sumario.md` com a data de `date '+%Y-%m-%d %H:%M %Z'`: `delegação ao Codex: <o que foi
+feito>; testes <resultado>`, apontando para `codex/`. Não commitar sem pedido explícito.
 
 ## Segunda opinião
 

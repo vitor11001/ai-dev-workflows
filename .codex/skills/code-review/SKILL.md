@@ -75,7 +75,8 @@ necessário não vira achado da branch, mas também não é descartado.
 16. Gravar a revisão entregue ao usuário. Com pasta da task, em
     `tmp/tasks/<ID>/<próximo número>-code-review.md`, e registre uma linha no
     `0-sumario.md` com a data de `date '+%Y-%m-%d %H:%M %Z'`; sem pasta, em
-    `tmp/YYYYMMDD-HHMMSS-code-review-<slug>.md` na raiz revisada. Com pasta, atualizar o
+    `tmp/<AAAAMMDD-HHMM>-code-review-<slug>.md` na raiz revisada ("Trabalho avulso" da
+    `investigate`). Com pasta, atualizar o
     Status: `revisada` com veredito Aprovável ou Aprovável com ajustes menores,
     `em implementação` quando pedir ajustes ou bloquear; Inconclusivo mantém o Status.
 

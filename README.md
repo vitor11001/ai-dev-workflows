@@ -95,7 +95,7 @@ Quando você pedir uma descrição de PR, o fluxo esperado deste repositório é
 2. Ignorar arquivos de template de PR durante a coleta de contexto.
 3. Gerar um título objetivo com base no diff.
 4. Gerar uma descrição objetiva com base no diff.
-5. Escrever o resultado em `pr_body.md`, com o título separado da descrição no mesmo arquivo.
+5. Escrever o resultado em `tmp/tasks/<ID>/N-pr-body.md`, com o título separado da descrição no mesmo arquivo. Sem pasta da task (ex.: PR fora do fluxo), em `tmp/<AAAAMMDD-HHMM>-pr-body-<branch>.md`.
 
 ## Fluxo de uma task
 

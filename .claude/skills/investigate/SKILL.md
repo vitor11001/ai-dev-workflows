@@ -69,6 +69,12 @@ Todo arquivo começa com número e hífen, na ordem de criação; o nome diz o p
 | `N-exemplo-<assunto>.md` | `implementation-plan`, para apoiar uma decisão |
 | `N-code-review.md` | `code-review` (um arquivo por rodada de revisão) |
 | `N-pr-body.md` | `pr-description` |
+| `N-matriz-testes.md` | `python-tests`, quando monta a matriz de cenários |
+| `codex/` | `codex-delegate` (só no Claude): briefing, relatórios e eventos de cada delegação. É rascunho de trabalho, sem número; o resultado vai para o sumário |
+
+### Trabalho avulso, sem pasta da task
+
+Revisar o PR de outra pessoa, ou gerar texto fora do fluxo, não cria pasta da task nem sumário. O arquivo vai na raiz de `tmp/`, no padrão `tmp/<AAAAMMDD-HHMM>-<skill>-<slug>.md`, com a data de `date '+%Y%m%d-%H%M'` e o `slug` tirado da branch ou do assunto (ex.: `tmp/20261129-0330-pr-body-feat-proj-123.md`). A `codex-delegate` usa uma pasta no mesmo padrão: `tmp/<AAAAMMDD-HHMM>-codex-<slug>/`.
 
 ### Pasta antiga em `tmp/plans/`
 
