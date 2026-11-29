@@ -1,6 +1,6 @@
 # Perfil: django-drf
 
-> Linguagem: Python (herda [../languages/python.md](../languages/python.md)) · Testes: `tests/references/frameworks/django-drf.md` · Situação: em definição (ver "Perguntas pendentes")
+> Linguagem: Python (herda [../languages/python.md](../languages/python.md)) · Testes: `tests/references/frameworks/django-drf.md` · Situação: definido
 
 ## Sinais
 
@@ -11,7 +11,7 @@
 
 ```
 view (DRF) ─► serializer valida a entrada ─► input BaseModel ─► controller ─► models (regra) / services
-     ◄──────── serializer formata a saída ◄──────── output do controller ◄─┘
+     ◄──────── serializer formata a saída ◄──────── model devolvido pelo controller ◄─┘
 ```
 
 A view é a borda HTTP; o controller é o caso de uso; o model guarda a regra de negócio.
@@ -31,12 +31,13 @@ orders/
   views/             # uma view por arquivo
     order_create.py
   services/          # só nos casos de "Services"
+  exceptions.py      # exceções de domínio do app (vários por arquivo)
   urls.py
   admin.py
   migrations/
 ```
 
-- **preferido:** uma classe por arquivo em `models/`, `controllers/`, `views/` e `services/`. A exceção são os `serializers/`, que podem ter vários por arquivo.
+- **preferido:** uma classe por arquivo em `models/`, `controllers/`, `views/` e `services/`. As exceções são os `serializers/` e o `exceptions.py`, que podem ter várias classes por arquivo.
 - **preferido:** arquivo abaixo de 500 linhas, em qualquer camada.
 
 ## Views
@@ -44,18 +45,38 @@ orders/
 - **preferido:** views do DRF (`APIView`, `GenericAPIView` ou `ViewSet`), pequenas.
 - **preferido:** a view só faz o trabalho da borda HTTP: autenticação e permissão (pelas classes do DRF), validação da entrada pelo serializer, conversão para o input do controller, chamada do controller e montagem da resposta.
 - **preferido:** sem regra de negócio e sem consulta ao ORM além do necessário para permissão ou para localizar o recurso.
+- **preferido:** a conversão do serializer para o input do controller acontece na view: `CreateOrderInput(**serializer.validated_data)`.
+- **preferido:** a view captura as exceções de domínio do controller com `try/except` e monta a `Response` com o status adequado; não há exception handler global para elas.
+
+```python
+class OrderCreateView(APIView):
+    """Cria um pedido para o cliente informado."""
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request: Request) -> Response:
+        serializer = CreateOrderSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            order = CreateOrderController().execute(CreateOrderInput(**serializer.validated_data))
+        except OutOfStockError as error:
+            return Response({"detail": str(error)}, status=status.HTTP_409_CONFLICT)
+        return Response(OrderSerializer(order).data, status=status.HTTP_201_CREATED)
+```
 
 ## Serializers
 
 - **preferido:** serializers do DRF, pequenos, só com validação de formato (tipo, obrigatoriedade, tamanho) e formatação da saída.
-- **preferido:** sem regra de negócio. A gravação passa pelo controller, não por `serializer.save()` com lógica em `create`/`update` (ver pergunta 4).
+- **preferido:** criar serializer tanto para a entrada quanto para a saída de cada endpoint; `ModelSerializer` pode e deve ser usado.
+- **preferido:** sem regra de negócio no serializer: ela fica nos models. A gravação passa pelo controller, nunca por `serializer.save()` com lógica em `create`/`update`.
 
 ## Controllers
 
-- **preferido:** um controller por caso de uso, numa classe própria.
-- **preferido:** entrada e saída do controller em `pydantic.BaseModel`.
+- **preferido:** um controller por caso de uso, numa classe própria, chamada `<Verbo><Recurso>Controller` (ex.: `CreateOrderController`), com um único método público `execute(data)`.
+- **preferido:** a entrada do controller é um `pydantic.BaseModel`; a saída é o próprio model do Django (ou a lista ou queryset dele), que o serializer de saída formata.
 - **preferido:** o controller orquestra: busca os models, chama os métodos de regra deles, abre a transação (`transaction.atomic`) quando o caso de uso grava mais de uma coisa e chama services quando precisar.
 - **preferido:** o controller não conhece HTTP: não recebe `Request`, não devolve `Response` e não usa serializer.
+- **preferido:** erro de domínio vira exceção do app, declarada em `<app>/exceptions.py` (ex.: `OutOfStockError`), lançada pelo model ou pelo controller e tratada na view.
 
 ```python
 class CreateOrderInput(BaseModel):
@@ -68,14 +89,12 @@ class CreateOrderInput(BaseModel):
 class CreateOrderController:
     """Cria o pedido e reserva o estoque dos itens."""
 
-    def execute(self, data: CreateOrderInput) -> OrderOutput:
+    def execute(self, data: CreateOrderInput) -> Order:
         with transaction.atomic():
             customer = Customer.objects.get(pk=data.customer_id)
-            order = Order.create_for(customer, data.items)
-        return OrderOutput.model_validate(order, from_attributes=True)
+            return Order.create_for(customer, data.items)
 ```
 
-O nome do método (`execute`), o formato da saída e a tradução de erros ainda estão em aberto (perguntas 1 a 3).
 
 ## Models
 
@@ -104,8 +123,4 @@ Referência de framework: `tests/references/frameworks/django-drf.md`. Cada comp
 
 ## Perguntas pendentes
 
-1. **Interface do controller:** método `execute(data)` e nome `<Verbo><Recurso>Controller`? Recomendação: sim, um método público só, para todo controller ter a mesma forma.
-2. **Saída do controller:** sempre um `BaseModel`, ou pode devolver o próprio model para o serializer formatar? Recomendação: `BaseModel`, para o controller não vazar o ORM para a view.
-3. **Erros de domínio:** onde ficam as exceções (`<app>/exceptions.py`) e quem as traduz para HTTP (a view, ou um exception handler global do DRF)? Recomendação: exceções no app e um handler global, para as views não repetirem `try/except`.
-4. **`ModelSerializer`:** pode ser usado para a saída? E para a entrada, sem `save()`? Recomendação: sim nos dois, desde que a gravação vá pelo controller.
-5. **Conversão serializer → input:** na view, com `CreateOrderInput(**serializer.validated_data)`? Recomendação: sim, na view, que é a borda.
+Nenhuma. Decisões novas entram pelo modo definir da `standards`.
