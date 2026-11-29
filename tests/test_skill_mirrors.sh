@@ -85,6 +85,14 @@ for skill_name in standards implement tests; do
   done
 done
 
+# A delegate (só no Claude) roda o Codex com relatório estruturado e reabre a sessão com escrita:
+# o `codex exec resume` não aceita `-s` e, sem o override, volta em modo só leitura.
+delegate="$claude_skills/delegate"
+python3 -m json.tool "$delegate/report-schema.json" >/dev/null
+grep -Fq -- '--output-schema' "$delegate/SKILL.md"
+grep -Fq "codex exec resume \"\$TID\" -c sandbox_mode=" "$delegate/SKILL.md" || { printf 'resume da delegate sem sandbox de escrita\n' >&2; exit 1; }
+grep -Fq 'Use $implement' "$delegate/SKILL.md"
+
 # A investigate é dona da pasta da task, do sumário e dos tipos de demanda.
 for section in '## Pasta da task' '## Sumário' '## Tipos' '### Mapa do código atual' '## Issue existente' '## Investigação desatualizada'; do
   grep -Fq "$section" "$codex_skills/investigate/SKILL.md"

@@ -37,9 +37,9 @@ Se o usuário pedir outra etapa, avisar o que fica pulado (ex.: implementar sem 
 | `investigada` | `issue` | redigir a issue, obrigatória antes do PR. Se a issue já existe no Plane (`Plane: existente`), seguir para `planning` |
 | `issue redigida` | `issue` | publicar no Plane. O plano pode vir antes, se o usuário quiser, mas o PR fica bloqueado até a publicação |
 | `publicada` | `planning` | decidir como fazer |
-| `planejada` | `implement` | implementar o plano. Se o plano tiver perguntas pendentes que bloqueiam, voltar para `planning` |
+| `planejada` | `implement` (ou `delegate`, no Claude Code) | implementar o plano; com escopo claro, a `delegate` passa a execução ao Codex e o Claude revisa. Se o plano tiver perguntas pendentes que bloqueiam, voltar para `planning` |
 | `em implementação` | `implement` | continuar a implementação ou os ajustes pedidos pela review |
-| `implementada` | `simplify` (só no Claude Code), depois `code-review` | simplificar o código alterado antes da primeira review (ver "Etapa simplify"); com a simplificação já registrada no sumário, ou fora do Claude Code, seguir direto para `code-review` |
+| `implementada` | `simplify` (só no Claude Code), depois `code-review` (com a segunda opinião opcional do Codex, seção "Segunda opinião" da `delegate`) | simplificar o código alterado antes da primeira review (ver "Etapa simplify"); com a simplificação já registrada no sumário, ou fora do Claude Code, seguir direto para `code-review` |
 | `revisada` | `pr` | gerar título e descrição do PR. Task ainda `LOCAL-<slug>`: voltar para `issue` |
 | `em review` | conforme o PR | comentários novos → `implement` para os ajustes; PR mergeado → marcar `concluída` |
 | `concluída` ou `descartada` | nenhum | informar o estado e parar |

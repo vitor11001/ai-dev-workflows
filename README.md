@@ -28,7 +28,7 @@ O repositório mantém dois conjuntos paralelos de skills com o mesmo conteúdo,
 
 - `.claude/CLAUDE.md`: instruções globais para uso do Claude Code neste repositório.
 - `.claude/skills/*`: mesmas skills da pasta `.codex/`, adaptadas para o Claude Code (mesma estrutura `SKILL.md` com frontmatter).
-- `.claude/skills/delegate`: exclusiva do Claude. Delega trabalho pesado ao Codex CLI (`codex exec`) em background e revisa o resultado, para economizar tokens do Claude.
+- `.claude/skills/delegate`: exclusiva do Claude. Delega trabalho pesado ao Codex CLI (`codex exec`) em background, com o Codex usando as mesmas skills (`implement`, `tests`, `standards`) e devolvendo um relatório JSON (`report-schema.json`); o Claude confere escopo e testes e revisa. Também pede ao Codex uma segunda opinião de review.
 - `.claude/permissions.json`: regras de `permissions.allow` que as skills precisam (ex.: `Bash(codex exec:*)`), aplicadas no `~/.claude/settings.json` pelo instalador.
 
 ## Instalação
