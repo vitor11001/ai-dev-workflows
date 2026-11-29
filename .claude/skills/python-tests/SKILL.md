@@ -37,7 +37,8 @@ Use esta skill quando o usuário pedir algo como:
 - Menor escopo confiável: use o menor tipo de teste capaz de provar o comportamento sem perder fidelidade (ver "Modalidade").
 - Determinismo: não dependa de horário real, rede externa, aleatoriedade sem seed ou estado residual.
 - Uma responsabilidade por teste.
-- Código, nomes, variáveis e arquivos em inglês; docstrings e comentários em português brasileiro. Todo teste tem docstring clara em português brasileiro.
+- Idioma e demais regras de código: base da skill `project-standards` (`references/languages/python.md`). Em resumo: código em inglês, docstrings e comentários em português brasileiro, e todo teste com docstring clara em português brasileiro.
+- A camada de cada teste segue a seção "Testes por camada" do perfil do projeto, quando existir.
 
 ### Organização
 

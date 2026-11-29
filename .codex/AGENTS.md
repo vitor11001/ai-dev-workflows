@@ -20,6 +20,7 @@
 - `code-review`: revisa diffs, branches e arquivos alterados com foco em bugs, regressões e riscos.
 - `commit-message`: gera mensagens de commit com base nas alterações atuais.
 - `onboarding`: analisa e resume a estrutura, arquitetura e convenções do projeto.
+- `project-standards`: define, consulta e audita o padrão de código, com uma base por linguagem e um perfil por arquitetura (`django-drf`, `fastapi-sqlmodel`).
 - `task`: ponto de entrada do fluxo de uma task; lê o `0-sumario.md`, mostra a etapa atual e roda a próxima skill.
 - `investigate`: investiga uma demanda (bug, hotfix, feature, melhoria ou débito) e registra o estado atual do código e o sumário da task em `tmp/tasks/<ID>/`.
 - `plane-issue`: redige a issue da task a partir da investigação e publica no Plane quando confirmado.

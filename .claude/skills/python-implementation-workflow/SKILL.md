@@ -27,8 +27,8 @@ Quando esta skill for usada:
 3. Não pergunte por informação que pode ser descoberta lendo o projeto.
 4. Mapeie o projeto antes de editar: leia instruções locais, estrutura, stack, pontos de entrada, testes e arquivos relacionados.
 5. Localize código existente que já resolva parte do problema antes de criar código novo.
-6. Identifique padrões de nomenclatura, organização, classes, funções, métodos, imports, erros, logging e testes.
-7. Implemente a menor mudança coerente com o comportamento pedido.
+6. Carregue o padrão do projeto pela skill `project-standards` (ver "Padrão de código"): ele define em que camada e em que arquivo cada parte do código entra. Identifique também os padrões locais de nomes, erros, logging e testes.
+7. Implemente a menor mudança coerente com o comportamento pedido, já na estrutura do perfil.
 8. Crie ou atualize testes para toda mudança comportamental; em bug ou regra de negócio nova, siga o "Ciclo TDD".
 9. Execute testes conforme "Execução de testes".
 10. Reporte claramente o que foi ou não foi executado.
@@ -48,9 +48,9 @@ Quando a task for corrigir um bug, execute estas etapas antes de editar código 
 Para bug ou regra de negócio nova (validação, cálculo, permissão, transição de estado), trabalhe um comportamento por vez:
 
 1. Pegue o próximo comportamento de "Testes necessários" do plano, na ordem listada. Sem plano, derive a lista da task, do caso principal para as bordas.
-2. RED: escreva um teste só para esse comportamento e rode. Ele deve falhar pelo motivo esperado (assert sobre o comportamento ausente). Falha por import, fixture, setup ou erro de sintaxe não conta: corrija o teste e rode de novo.
-3. GREEN: implemente o mínimo para o teste passar e rode.
-4. REFACTOR: melhore nomes, duplicação e estrutura sem mudar comportamento; rode os testes do arquivo.
+2. RED: escreva um teste só para esse comportamento, na camada que o perfil dá a ele (seção "Testes por camada" do perfil), e rode. Ele deve falhar pelo motivo esperado (assert sobre o comportamento ausente). Falha por import, fixture, setup ou erro de sintaxe não conta: corrija o teste e rode de novo.
+3. GREEN: implemente o mínimo para o teste passar, já na camada certa do perfil (ex.: a regra no model, não na view), e rode.
+4. REFACTOR: melhore nomes e duplicação sem mudar comportamento; rode os testes do arquivo. O REFACTOR não serve para mover código para a camada certa: isso já é feito no GREEN.
 5. Repita até cobrir a lista. Se um ciclo revelar ambiguidade de regra (ex.: `>` ou `>=`), pare e pergunte em vez de escolher.
 
 Fora do ciclo:
@@ -101,49 +101,17 @@ Ao terminar a implementação:
 - Não faça refatorações amplas sem necessidade direta para a task.
 - Não altere contratos públicos, schemas, payloads, nomes ou comportamento existente sem necessidade explícita.
 - Mantenha mudanças pequenas e fáceis de revisar.
-- Adicione docstrings em classes, funções e métodos públicos, complexos ou de domínio criados ou alterados.
-- Para métodos simples, privados ou autoexplicativos, siga o padrão local e evite documentação redundante.
-- Docstrings devem ser claras e úteis: explique intenção, contrato, comportamento esperado, entradas, saídas, efeitos colaterais ou exceções relevantes.
-- Docstrings não devem apenas dizer o óbvio nem repetir linha a linha como o código funciona.
-- Se o projeto tiver um padrão claro de documentação diferente de docstrings, siga o padrão local e preserve a intenção de documentação.
 - Não introduza dependências novas sem verificar se já existe alternativa no projeto e sem justificar.
 - Só crie abstração nova quando houver duplicação real, complexidade recorrente ou padrão equivalente no projeto.
 
-## Convenções de código
+## Padrão de código
 
-- Código, nomes de variáveis, funções, métodos, classes, módulos e arquivos devem estar em inglês.
-- Docstrings e comentários devem estar em português brasileiro.
-- Testes devem ter docstrings claras em português brasileiro.
-- Aplique código limpo: legibilidade, baixo acoplamento, nomes descritivos e responsabilidades claras.
-- Use tipagem robusta e moderna em funções e métodos novos ou alterados.
-- Evite `Any`, tipos vagos e tipos legados como `Dict` quando houver alternativa moderna e específica.
-- Não introduza funções ou métodos sem tipagem, salvo quando o padrão explícito do projeto exigir.
-- Prefira recursos modernos da linguagem e evite padrões legados sem necessidade.
-- Mantenha uma coisa por função e uma responsabilidade por módulo.
-- Evite duplicação de código; extraia lógica compartilhada para função, classe ou módulo quando houver reutilização real.
-- Prefira retornos antecipados a `if`s aninhados.
-- Mensagens de exceção devem incluir o valor inválido e o formato esperado quando isso ajudar o diagnóstico.
+As regras de código (idioma, tipagem, imports, arquivos e classes, tamanho de funções, documentação) e a arquitetura (camadas, pastas, onde mora a regra de negócio) ficam na skill `project-standards`: a base em `references/languages/python.md` e o perfil do projeto em `references/architectures/`.
 
-### Imports
-
-- Todos os imports ficam no topo do arquivo, após o docstring de módulo quando houver.
-- Nunca coloque imports dentro de funções, métodos ou classes, salvo quando houver importação circular documentada — nesse caso, adicione um comentário curto explicando o ciclo.
-- Antes de introduzir um import inline, verifique se o ciclo é real movendo o import para o topo. Só use import local se o ciclo for confirmado.
-
-### Estrutura de arquivos e classes
-
-- Não crie variáveis globais em arquivos que contêm classes. Constantes e conjuntos usados por uma única classe devem ser atributos privados de classe (`_FORBIDDEN = frozenset(...)`), não variáveis soltas no módulo. Variáveis de módulo são aceitáveis apenas em arquivos puramente funcionais sem classes, ou quando são constantes públicas usadas por múltiplos módulos.
-- Cada arquivo deve conter no máximo uma classe, salvo quando o arquivo definir apenas classes de tipo (`TypedDict`, `dataclass` usado como estrutura de dados, `Enum`).
-- Em arquivos que contêm uma classe, não crie funções ou métodos soltos fora dela; toda lógica deve ser método da classe, método privado ou estar em módulo utilitário separado.
-
-### Heurísticas
-
-- Mantenha funções entre 4 e 20 linhas quando isso preservar clareza.
-- Mantenha arquivos abaixo de 500 linhas quando a divisão por responsabilidade for natural.
-- Evite mais de 2 níveis de indentação; extraia funções ou use retornos antecipados quando melhorar leitura.
-- Prefira nomes específicos e fáceis de pesquisar.
-- Evite nomes genéricos como `data`, `handler` e `Manager`, salvo quando forem convenção clara do framework ou do projeto.
-- Antes de criar nomes genéricos, verifique usos existentes com `rg` e escolha um nome mais preciso quando o termo aparecer em muitos contextos.
+- Carregue a base e o perfil antes do primeiro ciclo TDD (passo 6 do "Procedimento"), pelo modo consultar da `project-standards`.
+- Escreva o código já na camada e no arquivo que o perfil define, desde o primeiro GREEN. Não deixe ajuste de estrutura para uma rodada posterior.
+- Regra **sempre** vale em qualquer projeto; regra **preferido** cede ao padrão consistente que o projeto já segue.
+- Se o perfil e a task entrarem em conflito (ex.: o plano pede a regra numa view), aponte o conflito ao usuário antes de implementar.
 
 ## Contratos e compatibilidade
 

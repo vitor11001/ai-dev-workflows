@@ -18,6 +18,7 @@ O repositório mantém dois conjuntos paralelos de skills com o mesmo conteúdo,
 - `.codex/skills/code-review`: revisa diffs e identifica riscos técnicos.
 - `.codex/skills/commit-message`: gera mensagens de commit com base no diff e no estilo dos commits recentes; só commita quando pedido.
 - `.codex/skills/onboarding`: mapeia e resume um projeto rapidamente.
+- `.codex/skills/project-standards`: define, consulta e audita o padrão de código, com uma base por linguagem e um perfil por arquitetura (`django-drf`, `fastapi-sqlmodel`). A implementação, o plano e a review leem o perfil do projeto.
 - `.codex/skills/task`: ponto de entrada do fluxo; lê o sumário da task, mostra a etapa atual e roda a próxima skill.
 - `.codex/skills/investigate`: investiga uma demanda (bug, hotfix, feature, melhoria ou débito) e registra o estado atual do código e o sumário da task em `tmp/tasks/<ID>/`.
 - `.codex/skills/plane-issue`: redige a issue da task a partir da investigação e publica no Plane quando confirmado (script `scripts/plane.py`).

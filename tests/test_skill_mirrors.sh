@@ -48,6 +48,29 @@ for skill_name in investigate plane-issue implementation-plan python-implementat
   fi
 done
 
+# O padrão de código mora na project-standards: base por linguagem e perfil por arquitetura.
+standards="$codex_skills/project-standards"
+[[ -f "$standards/references/languages/python.md" ]] || { printf 'base python ausente\n' >&2; exit 1; }
+for profile in "$standards"/references/architectures/*.md; do
+  [[ "$(basename "$profile")" == _template.md ]] && continue
+  for section in '> Linguagem:' '## Sinais' '## Estrutura' '## Testes por camada' '## Perguntas pendentes'; do
+    if ! grep -Fq "$section" "$profile"; then
+      printf 'perfil %s sem %s\n' "$(basename "$profile")" "$section" >&2
+      exit 1
+    fi
+  done
+  grep -Fq "\`$(basename "$profile" .md)\`" "$standards/SKILL.md" || { printf 'perfil %s fora da tabela\n' "$(basename "$profile")" >&2; exit 1; }
+done
+# As regras de código não são mais copiadas na skill de implementação: ela aponta para a project-standards.
+grep -Fq '## Padrão de código' "$codex_skills/python-implementation-workflow/SKILL.md"
+if grep -Fq '### Heurísticas' "$codex_skills/python-implementation-workflow/SKILL.md"; then
+  printf 'regras de código duplicadas na python-implementation-workflow\n' >&2
+  exit 1
+fi
+for skill_file in python-implementation-workflow/SKILL.md implementation-plan/SKILL.md code-review/references/review-surfaces.md; do
+  grep -Fq 'project-standards' "$codex_skills/$skill_file" || { printf '%s não consulta a project-standards\n' "$skill_file" >&2; exit 1; }
+done
+
 # A investigate é dona da pasta da task, do sumário e dos tipos de demanda.
 for section in '## Pasta da task' '## Sumário' '## Tipos' '### Mapa do código atual' '## Issue existente' '## Investigação desatualizada'; do
   grep -Fq "$section" "$codex_skills/investigate/SKILL.md"

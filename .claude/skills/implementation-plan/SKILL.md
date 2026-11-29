@@ -212,6 +212,7 @@ Quando houver uma decisão que o usuário levará a supervisor, registrar como p
 
 - Ler inteiros os arquivos que o plano vai alterar; nos vizinhos (callers, testes, consumidores), ler só o trecho relevante.
 - `git status --short --branch` para entender branch e sujeira local; para PR em andamento, `git diff --stat` e `git diff --name-status` contra a base.
+- Carregar o perfil do projeto pela skill `project-standards` (modo consultar) antes do desenho. "Desenho de implementação recomendado" e "Arquivos prováveis a alterar" seguem as camadas e a estrutura do perfil, e "Testes necessários" diz a camada de cada teste.
 - Não assumir que endpoint, serializer ou teste existe sem procurar; o que a investigação não cobriu, buscar com `rg` e acrescentar a ela.
 - Não editar código quando o pedido é apenas planejamento.
 
@@ -230,6 +231,7 @@ Antes de entregar o plano, conferir contra o próprio documento e corrigir o que
 2. O desenho contradiz algo registrado no mapa, na investigação (inclusive a validade da issue) ou nas decisões fechadas?
 3. O plano cria algo que já existe no projeto (helper, validação, endpoint, factory)?
 4. Algum passo depende de fato não verificado que ainda não está em "Premissas não verificadas"?
+5. O desenho segue o perfil do projeto (camadas, arquivos, onde mora a regra de negócio)? Desvio só por padrão consistente do projeto, registrado em "Decisões já fechadas".
 
 Se a revisão mudar o desenho, registrar em uma linha o que mudou e por quê.
 
