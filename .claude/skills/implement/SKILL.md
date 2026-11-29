@@ -1,6 +1,6 @@
 ---
 name: implement
-description: executa tarefas de programação Python ponta a ponta como workflow de engenharia senior. use quando o usuário pedir para implementar, alterar, corrigir, refatorar ou evoluir código em projetos Python, incluindo mapeamento inicial, preservação de padrões, implementação, testes e validação.
+description: executa tarefas de programação ponta a ponta como workflow de engenharia senior, com o processo comum a qualquer linguagem e as ferramentas de cada linguagem em referências (Python hoje). use quando o usuário pedir para implementar, alterar, corrigir, refatorar ou evoluir código, incluindo mapeamento inicial, preservação de padrões, implementação, testes e validação.
 ---
 
 # Workflow de Implementação
@@ -27,11 +27,12 @@ Quando esta skill for usada:
 3. Não pergunte por informação que pode ser descoberta lendo o projeto.
 4. Mapeie o projeto antes de editar: leia instruções locais, estrutura, stack, pontos de entrada, testes e arquivos relacionados.
 5. Localize código existente que já resolva parte do problema antes de criar código novo.
-6. Carregue o padrão do projeto pela skill `standards` (ver "Padrão de código"): ele define em que camada e em que arquivo cada parte do código entra. Identifique também os padrões locais de nomes, erros, logging e testes.
-7. Implemente a menor mudança coerente com o comportamento pedido, já na estrutura do perfil.
-8. Crie ou atualize testes para toda mudança comportamental; em bug ou regra de negócio nova, siga o "Ciclo TDD".
-9. Execute testes conforme "Execução de testes".
-10. Reporte claramente o que foi ou não foi executado.
+6. Descubra a linguagem pela seção "Linguagem do projeto" da skill `standards` e leia `references/languages/<linguagem>.md` desta skill: comandos de teste, validações amplas, migrations e dependências. Linguagem sem referência: avise o usuário, siga só este arquivo e ofereça criar a referência.
+7. Carregue o padrão do projeto pela skill `standards` (ver "Padrão de código"): ele define em que camada e em que arquivo cada parte do código entra. Identifique também os padrões locais de nomes, erros, logging e testes.
+8. Implemente a menor mudança coerente com o comportamento pedido, já na estrutura do perfil.
+9. Crie ou atualize testes para toda mudança comportamental; em bug ou regra de negócio nova, siga o "Ciclo TDD".
+10. Execute testes conforme "Execução de testes".
+11. Reporte claramente o que foi ou não foi executado.
 
 ## Correção de bugs
 
@@ -56,7 +57,7 @@ Para bug ou regra de negócio nova (validação, cálculo, permissão, transiç�
 Fora do ciclo:
 
 - Refatoração sem mudança de comportamento: rode os testes existentes do módulo antes e depois.
-- Migration, settings e configuração: valide com o comando próprio (ex.: `makemigrations --check`).
+- Migration, settings e configuração: valide com o comando próprio (ver referência da linguagem).
 - Exploração de alternativa ou biblioteca: protótipo descartável primeiro; o código definitivo volta ao ciclo.
 
 ## Branch e pasta da task
@@ -83,13 +84,13 @@ Ao terminar a implementação:
 - Registrar no sumário uma linha ao iniciar (Status `em implementação`) e outra ao concluir (Status `implementada`), com a branch.
 - Se a task ainda for `LOCAL-<slug>`, avisar que o PR só pode ser aberto depois que a issue existir no Plane (`issue`), com a pasta e a branch renomeadas para o ID.
 - Atualizar a seção "Andamento" do plano com branch, commits, o que foi feito, validações executadas e pendências.
-- Registrar a evidência de cada ciclo TDD em uma linha, sem colar a saída do `pytest`: `<comportamento>: RED <comando> → falhou (<motivo>); GREEN passou`.
-- Ajuste exigido pelo `make ci`/formatador fora do escopo (ex.: arquivo que veio sem formatação da base) vai na mesma branch, em commit próprio, separado do commit da mudança.
+- Registrar a evidência de cada ciclo TDD em uma linha, sem colar a saída do teste: `<comportamento>: RED <comando> → falhou (<motivo>); GREEN passou`.
+- Ajuste exigido pelo CI ou pelo formatador fora do escopo (ex.: arquivo que veio sem formatação da base) vai na mesma branch, em commit próprio, separado do commit da mudança.
 
 ## Planejamento
 
 - Para mudanças pequenas e claras, execute diretamente depois de mapear o contexto necessário.
-- Alterações restritas a arquivos `__init__.py` podem ser executadas diretamente quando a intenção estiver clara.
+- Mudanças triviais listadas na referência da linguagem podem ser executadas diretamente quando a intenção estiver clara.
 - Para mudanças médias, grandes, arriscadas ou com múltiplas alternativas plausíveis, apresente um plano curto antes de editar.
 - Se o escopo real parecer maior do que a task inicial indicava, pare e informe o usuário antes de expandir a implementação.
 
@@ -106,9 +107,9 @@ Ao terminar a implementação:
 
 ## Padrão de código
 
-As regras de código (idioma, tipagem, imports, arquivos e classes, tamanho de funções, documentação) e a arquitetura (camadas, pastas, onde mora a regra de negócio) ficam na skill `standards`: a base em `references/languages/python.md` e o perfil do projeto em `references/architectures/`.
+As regras de código (idioma, tipagem, imports, arquivos e classes, tamanho de funções, documentação) e a arquitetura (camadas, pastas, onde mora a regra de negócio) ficam na skill `standards`: a base da linguagem em `references/languages/<linguagem>.md` e o perfil do projeto em `references/architectures/`.
 
-- Carregue a base e o perfil antes do primeiro ciclo TDD (passo 6 do "Procedimento"), pelo modo consultar da `standards`.
+- Carregue a base e o perfil antes do primeiro ciclo TDD (passo 7 do "Procedimento"), pelo modo consultar da `standards`.
 - Escreva o código já na camada e no arquivo que o perfil define, desde o primeiro GREEN. Não deixe ajuste de estrutura para uma rodada posterior.
 - Regra **sempre** vale em qualquer projeto; regra **preferido** cede ao padrão consistente que o projeto já segue.
 - Se o perfil e a task entrarem em conflito (ex.: o plano pede a regra numa view), aponte o conflito ao usuário antes de implementar.
@@ -140,8 +141,8 @@ As regras de código (idioma, tipagem, imports, arquivos e classes, tamanho de f
 
 ## Execução de testes
 
-- Rode sem perguntar os testes focados: arquivos de teste dos módulos tocados (`pytest <arquivo>` ou `-k <nome>`).
-- Pergunte antes de rodar a suíte completa, `make ci`, lint ou typecheck do projeto inteiro e build.
+- Rode sem perguntar os testes focados: arquivos de teste dos módulos tocados, com o comando da referência da linguagem.
+- Pergunte antes de rodar a suíte completa, o CI local, lint ou typecheck do projeto inteiro e build (lista na referência da linguagem).
 - Se o teste focado falhar por infraestrutura (banco, Docker, variável de ambiente), pare e informe; não suba serviços por conta própria.
 - Se o usuário preferir executar os testes por conta própria, não rode e informe quais comandos seriam relevantes.
 

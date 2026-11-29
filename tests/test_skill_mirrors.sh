@@ -71,6 +71,20 @@ for skill_file in implement/SKILL.md planning/SKILL.md code-review/references/re
   grep -Fq 'standards' "$codex_skills/$skill_file" || { printf '%s não consulta a standards\n' "$skill_file" >&2; exit 1; }
 done
 
+# Cada linguagem tem referência nas três skills, com o mesmo nome, e aparece na tabela da standards.
+for skill_name in standards implement tests; do
+  for language_file in "$codex_skills/$skill_name"/references/languages/*.md; do
+    language="$(basename "$language_file")"
+    for other in standards implement tests; do
+      if [[ ! -f "$codex_skills/$other/references/languages/$language" ]]; then
+        printf 'linguagem %s sem referência na skill %s\n' "${language%.md}" "$other" >&2
+        exit 1
+      fi
+    done
+    grep -Fq "| \`${language%.md}\` |" "$codex_skills/standards/SKILL.md" || { printf 'linguagem %s fora da tabela da standards\n' "${language%.md}" >&2; exit 1; }
+  done
+done
+
 # A investigate é dona da pasta da task, do sumário e dos tipos de demanda.
 for section in '## Pasta da task' '## Sumário' '## Tipos' '### Mapa do código atual' '## Issue existente' '## Investigação desatualizada'; do
   grep -Fq "$section" "$codex_skills/investigate/SKILL.md"
@@ -95,14 +109,19 @@ grep -Fq 'Publico no Plane?' "$codex_skills/issue/SKILL.md"
 grep -Fq 'scripts/plane.py publish' "$codex_skills/issue/SKILL.md"
 [[ -f "$codex_skills/issue/scripts/plane.py" ]]
 
-# tests carrega só a referência do framework detectado: os links do SKILL.md precisam
-# existir, e a regra de sinalizar unittest não pode sumir.
+# tests carrega a referência da linguagem e, por ela, só a do framework detectado: os links
+# precisam existir, e a regra de sinalizar estilo legado não pode sumir.
 python_tests="$codex_skills/tests"
-for reference_name in django-drf.md fastapi-sqlmodel.md scenarios-by-target.md legacy-suite-redesign.md test-matrix-template.md; do
+for reference_name in scenarios-by-target.md legacy-suite-redesign.md test-matrix-template.md; do
   [[ -f "$python_tests/references/$reference_name" ]]
   grep -Fq "references/$reference_name" "$python_tests/SKILL.md"
 done
-grep -Fq '### unittest' "$python_tests/SKILL.md"
+for reference_name in django-drf.md fastapi-sqlmodel.md; do
+  [[ -f "$python_tests/references/frameworks/$reference_name" ]]
+  grep -Fq "../frameworks/$reference_name" "$python_tests/references/languages/python.md"
+done
+grep -Fq '## Estilo legado' "$python_tests/references/languages/python.md"
+grep -Fq '### Estilo legado' "$python_tests/SKILL.md"
 grep -Fq '## Resposta final' "$python_tests/SKILL.md"
 grep -Fq '| Arquivo de teste | Camada | Comportamento | Resultado |' "$python_tests/SKILL.md"
 # Regras do redesenho da suíte: modalidade pela fronteira, fixtures só no conftest e defeito de
@@ -111,7 +130,7 @@ for section in '### Modalidade' '### Asserções que medem a regra' '### Redesen
   grep -Fq "$section" "$python_tests/SKILL.md"
 done
 grep -Fq 'Começar pela API não torna o teste E2E' "$python_tests/SKILL.md"
-grep -Fq 'Toda `@pytest.fixture` fica no `conftest.py`' "$python_tests/SKILL.md"
+grep -Fq 'Toda `@pytest.fixture` fica no `conftest.py`' "$python_tests/references/languages/python.md"
 grep -Fq '## Destino dos cenários legados' "$python_tests/references/test-matrix-template.md"
 
 # O repositório é público: exemplos usam identificadores fictícios (`PROJ-123`), nunca IDs

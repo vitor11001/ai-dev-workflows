@@ -14,9 +14,9 @@
 
 ## Skills disponíveis em `.claude/skills`
 
-- `implement`: executa tarefas de programação Python ponta a ponta com mapeamento, implementação, testes e validação.
+- `implement`: executa tarefas de programação ponta a ponta com mapeamento, implementação, testes e validação; ferramentas de cada linguagem em `references/languages/` (Python hoje).
 - `pr`: gera descrições de pull request com base no diff da branch atual.
-- `tests`: cria, refatora e audita testes Python com `pytest`, com referências para Django com DRF e FastAPI com SQLModel async.
+- `tests`: cria, refatora e audita testes com o processo comum a qualquer linguagem; referências por linguagem (Python com `pytest`) e por framework (Django com DRF, FastAPI com SQLModel async).
 - `code-review`: revisa diffs, branches e arquivos alterados com foco em bugs, regressões e riscos.
 - `commit`: gera mensagens de commit com base nas alterações atuais.
 - `onboarding`: analisa e resume a estrutura, arquitetura e convenções do projeto.

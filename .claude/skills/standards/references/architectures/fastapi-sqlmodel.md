@@ -1,6 +1,6 @@
 # Perfil: fastapi-sqlmodel
 
-> Linguagem: Python (herda [../languages/python.md](../languages/python.md)) · Testes: `tests/references/fastapi-sqlmodel.md` · Situação: rascunho, montado por analogia com o `django-drf` (ver "Perguntas pendentes")
+> Linguagem: Python (herda [../languages/python.md](../languages/python.md)) · Testes: `tests/references/frameworks/fastapi-sqlmodel.md` · Situação: rascunho, montado por analogia com o `django-drf` (ver "Perguntas pendentes")
 
 ## Sinais
 
@@ -86,7 +86,7 @@ class CreateOrderController:
 
 ## Testes por camada
 
-Referência de framework: `tests/references/fastapi-sqlmodel.md`. Cada comportamento é testado na camada onde o perfil o coloca, para que o ciclo TDD já nasça no lugar certo:
+Referência de framework: `tests/references/frameworks/fastapi-sqlmodel.md`. Cada comportamento é testado na camada onde o perfil o coloca, para que o ciclo TDD já nasça no lugar certo:
 
 | Camada | O que o teste prova | Modalidade |
 |---|---|---|

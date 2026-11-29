@@ -1,6 +1,6 @@
 # Perfil: django-drf
 
-> Linguagem: Python (herda [../languages/python.md](../languages/python.md)) · Testes: `tests/references/django-drf.md` · Situação: em definição (ver "Perguntas pendentes")
+> Linguagem: Python (herda [../languages/python.md](../languages/python.md)) · Testes: `tests/references/frameworks/django-drf.md` · Situação: em definição (ver "Perguntas pendentes")
 
 ## Sinais
 
@@ -91,7 +91,7 @@ O nome do método (`execute`), o formato da saída e a tradução de erros ainda
 
 ## Testes por camada
 
-Referência de framework: `tests/references/django-drf.md`. Cada comportamento é testado na camada onde o perfil o coloca, para que o ciclo TDD já nasça no lugar certo:
+Referência de framework: `tests/references/frameworks/django-drf.md`. Cada comportamento é testado na camada onde o perfil o coloca, para que o ciclo TDD já nasça no lugar certo:
 
 | Camada | O que o teste prova | Modalidade |
 |---|---|---|

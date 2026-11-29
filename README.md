@@ -12,9 +12,9 @@ O repositório mantém dois conjuntos paralelos de skills com o mesmo conteúdo,
 ### `.codex/`
 
 - `.codex/AGENTS.md`: instruções globais para uso do Codex neste repositório.
-- `.codex/skills/implement`: executa tarefas de programação Python ponta a ponta com mapeamento, implementação, testes e validação.
+- `.codex/skills/implement`: executa tarefas de programação ponta a ponta com mapeamento, implementação, testes e validação; ferramentas de cada linguagem em `references/languages/` (Python hoje).
 - `.codex/skills/pr`: gera descrições de Pull Request com base no diff da branch atual. Também gera um título de PR e ignora arquivos de template de PR no contexto coletado.
-- `.codex/skills/tests`: cria, refatora e audita testes Python com `pytest`, com referências para Django com DRF e FastAPI com SQLModel async.
+- `.codex/skills/tests`: cria, refatora e audita testes com o processo comum a qualquer linguagem; referências por linguagem (Python com `pytest`) e por framework (Django com DRF, FastAPI com SQLModel async).
 - `.codex/skills/code-review`: revisa diffs e identifica riscos técnicos.
 - `.codex/skills/commit`: gera mensagens de commit com base no diff e no estilo dos commits recentes; só commita quando pedido.
 - `.codex/skills/onboarding`: mapeia e resume um projeto rapidamente.

@@ -1,6 +1,6 @@
 ---
 name: standards
-description: define, consulta e audita o padrão de código dos projetos do usuário, com uma base por linguagem (Python) e um perfil por arquitetura (Django com DRF, FastAPI com SQLModel e outros que forem criados). use quando o usuário pedir para definir ou ajustar o padrão de um tipo de projeto, criar um perfil de arquitetura novo, saber qual é o padrão de um projeto, ou avaliar quão longe um projeto está do padrão. também é consultada pela implement e pela code-review para saber quais regras aplicar.
+description: define, consulta e audita o padrão de código dos projetos do usuário, com uma base por linguagem (Python hoje; Rust e Go previstos) e um perfil por arquitetura (Django com DRF, FastAPI com SQLModel e outros que forem criados). use quando o usuário pedir para definir ou ajustar o padrão de um tipo de projeto, criar um perfil de arquitetura novo, saber qual é o padrão de um projeto, ou avaliar quão longe um projeto está do padrão. também é consultada pela implement, pela tests e pela code-review para saber a linguagem do projeto e quais regras aplicar.
 ---
 
 # Padrão de Projeto
@@ -9,7 +9,7 @@ description: define, consulta e audita o padrão de código dos projetos do usu�
 
 Manter em um lugar só o padrão de código do usuário. As regras ficam em duas camadas:
 
-- **Base da linguagem** (`references/languages/<linguagem>.md`): o que vale para qualquer projeto daquela linguagem, como tipagem, imports, idioma e tamanho de funções.
+- **Base da linguagem** (`references/languages/<linguagem>.md`, ver "Linguagem do projeto"): o que vale para qualquer projeto daquela linguagem, como tipagem, imports, idioma e tamanho de funções.
 - **Perfil de arquitetura** (`references/architectures/<perfil>.md`): o que muda de um estilo de projeto para outro, como camadas, pastas e onde mora a regra de negócio. Cada perfil declara a linguagem e herda a base dela.
 
 | Perfil | Linguagem | Arquivo |
@@ -27,6 +27,23 @@ Toda regra é marcada com uma das duas forças:
 - **preferido:** durante uma task, cede ao padrão que o projeto já segue (consistência local vale mais). Na auditoria, a diferença aparece como achado.
 
 Quando a base e o perfil tratarem do mesmo assunto, o perfil prevalece.
+
+## Linguagem do projeto
+
+Esta seção é a fonte única da linguagem para a `standards`, a `implement` e a `tests`. Cada linguagem tem uma referência em cada uma das três skills, com o mesmo nome de arquivo:
+
+| Linguagem | Sinais | Referências |
+|---|---|---|
+| `python` | `pyproject.toml`, `requirements*.txt`, `setup.py`, `setup.cfg` | `standards`, `implement` e `tests`: `references/languages/python.md` |
+| `rust` | `Cargo.toml` | sem referência ainda |
+| `go` | `go.mod` | sem referência ainda |
+
+1. Com perfil de arquitetura, vale a linguagem que o perfil declara.
+2. Sem perfil, vale a linguagem dos sinais encontrados na raiz do repositório.
+3. Repositório com mais de uma linguagem: vale a dos arquivos que a task vai tocar (o sinal mais próximo deles na árvore).
+4. Linguagem sem referência: avisar o usuário, aplicar só as regras gerais de cada skill e oferecer o modo **definir** para criar as três referências. Nunca inventar as regras da linguagem.
+
+Linguagem nova ganha as três referências (`standards`, `implement`, `tests`) de uma vez, e a linha da tabela troca "sem referência ainda" pelo arquivo.
 
 ## Perfil do projeto
 
