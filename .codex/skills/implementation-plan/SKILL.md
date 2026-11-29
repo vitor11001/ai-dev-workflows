@@ -1,6 +1,6 @@
 ---
 name: implementation-plan
-description: planeja a implementação de uma demanda já investigada (o como) em Markdown, em tmp/tasks/<ID>/: mapa de impacto com o efeito da mudança, desenho, testes em ordem de ciclos TDD, perguntas com recomendação, divisão em PRs, premissas e andamento. use quando o usuário quiser transformar uma task, issue, review ou conversa em plano de implementação, dividir trabalho em PRs, atualizar escopo após review, criar checklist para outra LLM implementar ou registrar decisões e perguntas pendentes. se a task ainda não foi investigada, roda a investigate antes; para redigir a issue, use plane-issue.
+description: planeja a implementação de uma demanda já investigada (o como) em Markdown, em tmp/tasks/<ID>/: mapa de impacto com o efeito da mudança, desenho, testes em ordem de ciclos TDD, perguntas com recomendação, premissas e andamento, para uma branch e um PR por task. use quando o usuário quiser transformar uma task, issue, review ou conversa em plano de implementação, atualizar escopo após review, criar checklist para outra LLM implementar ou registrar decisões e perguntas pendentes. se a task ainda não foi investigada, roda a investigate antes; para redigir a issue, use plane-issue.
 ---
 
 # Plano de Implementação
@@ -11,20 +11,19 @@ Planejar a implementação de forma executável, a partir da investigação da t
 
 ## Fluxo principal
 
-1. Entender a fonte do pedido (task, issue, review, branch atual, PR futuro ou conversa), localizar a pasta da task (ver "Pasta da task") e ler o `0-sumario.md` e os arquivos dela. Se o plano já existir, continuar de onde parou; pedido vindo de review atualiza o plano existente.
+1. Entender a fonte do pedido (task, issue, review, branch atual ou conversa), localizar a pasta da task (ver "Pasta da task") e ler o `0-sumario.md` e os arquivos dela. Se o plano já existir, continuar de onde parou; pedido vindo de review atualiza o plano existente.
 2. Se não houver `*-investigacao.md`, rodar a skill `investigate` antes. Se houver, conferir a defasagem conforme "Investigação desatualizada" da `investigate`.
 3. Ler `*-issue-original.md` quando existir. Onde o plano divergir da issue, o plano prevalece, e a divergência é registrada em "Decisões já fechadas".
 4. Ajustar a profundidade ao tipo da task (ver "Profundidade por tipo").
 5. Montar o mapa de impacto a partir do mapa do código atual da investigação (ver "Mapa de impacto"); quando o usuário pedir, apresentar o mapa para revisão antes do desenho.
 6. Separar claramente:
-   - ajustes da branch/PR atual;
-   - próximos PRs/branches;
-   - fora de escopo.
+   - o que entra no PR da task;
+   - fora de escopo, apontando o que merece issue própria.
 7. Criar ou atualizar `N-plano-implementacao.md` na pasta da task, salvo se o usuário indicar outro caminho, e registrar a linha no sumário (Status `planejada`).
 8. Registrar decisões tomadas e perguntas pendentes. Quando o usuário responder, atualizar o arquivo e reduzir a lista de pendências.
 9. Quando houver dúvida, propor uma recomendação técnica antes de perguntar. Explicar o motivo em linguagem humana e mostrar um exemplo concreto (ver "Perguntas progressivas").
 10. Antes de encerrar, aplicar "Revisão do plano". Encerrar quando o documento tiver decisões suficientes para implementação sem adivinhação perigosa.
-11. Durante a implementação, manter a seção "Andamento" atualizada a cada PR.
+11. Durante a implementação, manter a seção "Andamento" atualizada.
 
 ## Pasta da task
 
@@ -37,15 +36,15 @@ Apoios visuais a uma decisão (tabelas de antes/depois, payloads, telas de relat
 
 ### Branches
 
-As branches de implementação seguem `<n>-<identificador>-<descrição-kebab>`, em que `n` é o número do PR na divisão do plano (ex.: `1-PROJ-123-freight-free-shipping-threshold`), criadas a partir da base registrada no plano. Registrar a branch de cada PR na seção "Andamento".
+Cada task tem uma branch e um PR, no formato da seção "Branch" da `investigate` (ex.: `feat/proj-123-freight-free-shipping-threshold`), criada a partir da base registrada no plano. Registrar a branch na seção "Andamento".
 
 ## Profundidade por tipo
 
 | Tipo | Plano |
 |---|---|
-| `hotfix` | curto: causa, menor correção segura, teste de regressão, rollback e um PR; só os blocos de pergunta que bloqueiam |
+| `hotfix` | curto: causa, menor correção segura, teste de regressão e rollback; só os blocos de pergunta que bloqueiam |
 | `bug` | causa raiz da investigação, correção, testes de regressão e o que mais a mesma causa afeta |
-| `feature` e `melhoria` | completo: contrato, fluxos, desenho, testes por camada, divisão em PRs e rollout |
+| `feature` e `melhoria` | completo: contrato, fluxos, desenho, testes por camada e rollout |
 | `débito` | etapas pequenas que mantêm o comportamento, com os testes que protegem cada etapa |
 
 ## Mapa de impacto
@@ -91,7 +90,6 @@ Usar seções úteis e diretas. Preferir esta estrutura, adaptando ao caso:
 ## Cuidados importantes
 ## Comandos de verificação
 ## Critérios de pronto
-## Divisão em PRs
 ## Premissas não verificadas
 ## Perguntas pendentes
 ## Andamento
@@ -109,7 +107,7 @@ Em "Testes necessários", listar os comportamentos na ordem dos ciclos TDD da im
 3. Cupom que reduz o total abaixo de R$ 500 volta a cobrar frete — `tests/integration/orders/test_checkout.py`.
 ```
 
-Para documentos de branch atual, detalhar mais:
+Quando a task mexe em código existente, detalhar mais:
 
 - o que deve ser removido;
 - o que deve ser reaproveitado;
@@ -117,9 +115,8 @@ Para documentos de branch atual, detalhar mais:
 - quais nomes/vocabulários devem mudar;
 - quais testes apagar, renomear, criar ou adaptar.
 
-Para documentos de PR futuro, detalhar mais:
+Quando a task cria fluxo ou contrato novo, detalhar mais:
 
-- dependência/rebase sobre PR anterior;
 - contrato final esperado;
 - payloads de entrada;
 - respostas esperadas;
@@ -162,29 +159,23 @@ Exemplo de pergunta boa:
 Recomendação: não aceitar `deactivated`; configurações nascem ativas e desativar é uma ação separada já existente.
 ```
 
-## Divisão em PRs
+## Um PR por task
 
-Quando a entrega for grande, dividir em PRs que funcionem sozinhos e registrar em tabela:
+A task inteira cabe em uma branch e um PR. Registrar no plano o efeito no contrato: não muda, aditivo, aviso no schema ou **breaking**.
 
-```md
-| PR | Conteúdo | Contrato | Depende de |
-|---|---|---|---|
-| 1. <nome> | <o que entra> | Não muda / Aditivo / Aviso no schema / **Breaking** | — |
-```
-
-- Ordenar para que nenhum PR quebre o consumidor (frontend, integrações) antes que o substituto exista.
-- Para remover endpoint, campo ou fluxo usado por outro time, usar transição em etapas:
+- Se o plano mostrar que a entrega não cabe em um PR revisável, propor dividir a demanda em issues separadas no Plane, cada uma com sua pasta, branch e PR. Registrar a proposta em "Perguntas pendentes" e só seguir depois da resposta.
+- O PR não pode quebrar o consumidor (frontend, integrações) antes que o substituto exista.
+- Para remover endpoint, campo ou fluxo usado por outro time, cada etapa da transição vira uma issue própria:
   1. neutralizar o risco sem mudar o formato do contrato (ex.: campo aceito mas ignorado);
   2. marcar como obsoleto no código (`TODO(<identificador>)` explicando por que sai) e no OpenAPI (`deprecated`);
-  3. remover em PR próprio, marcado como breaking, só depois que o consumidor migrar.
-- Separar PRs que mudam saída visível ao cliente (relatório, tela) dos que só mudam regra interna.
+  3. remover, marcado como breaking, só depois que o consumidor migrar.
 
 ## Andamento
 
-Ao implementar cada PR, registrar no fim do plano:
+Ao implementar, registrar no fim do plano:
 
 ```md
-### PR <n> — branch `<n>-<identificador>-<descrição>` (criada de <base> @ <commit>, <data>)
+### Branch `<tipo>/<identificador>-<descrição>` (criada de <base> @ <commit>, <data>)
 
 Commits: `<sha>` (<resumo>), ...
 - <o que foi implementado e decisões tomadas durante a implementação>
@@ -193,7 +184,7 @@ Commits: `<sha>` (<resumo>), ...
 Validado: <comandos e resultados reais>. Pendente: <push, PR, review>.
 ```
 
-Registrar só validações que foram executadas, com o resultado obtido. Ciclos TDD ocupam uma linha por comportamento, sem colar saída do `pytest`. O sumário recebe só uma linha por PR iniciado e concluído; o detalhe fica aqui.
+Registrar só validações que foram executadas, com o resultado obtido. Ciclos TDD ocupam uma linha por comportamento, sem colar saída do `pytest`. O sumário recebe só uma linha ao iniciar e outra ao concluir a implementação; o detalhe fica aqui.
 
 ## Registro de decisões
 
@@ -226,8 +217,7 @@ Quando houver uma decisão que o usuário levará a supervisor, registrar como p
 
 ## Regras de escopo
 
-- Se o usuário pede documento só da branch atual, não misturar próximos PRs no mesmo arquivo.
-- Se o usuário pede próximos PRs, criar documento próprio para cada PR quando o escopo for grande.
+- O plano cobre só a task da pasta. Trabalho que ficar para depois vai em "Fora de escopo", como sugestão de issue própria.
 - Se uma review pede remover algo, registrar explicitamente arquivos/rotas/testes a remover.
 - Se o schema/OpenAPI for gerado automaticamente no projeto, documentar que não deve ser editado manualmente.
 - Se endpoints existentes são usados pelo frontend, priorizar compatibilidade; se quebrar contrato for necessário, explicar o motivo em linguagem humana.
@@ -250,7 +240,7 @@ Entregue em tabelas Markdown, com uma frase de resumo antes e as perguntas pende
 | Item | Detalhe |
 |---|---|
 | Plano | `tmp/tasks/<ID>/N-plano-implementacao.md` (criado ou atualizado) |
-| Divisão | `<n>` PRs, com o contrato de cada um (não muda, aditivo, breaking) |
+| Branch | `<tipo>/<identificador>-<descrição>` e o efeito no contrato (não muda, aditivo, breaking) |
 | Decisões adicionadas | uma por linha |
 | Perguntas pendentes | as do próximo bloco, numeradas |
 

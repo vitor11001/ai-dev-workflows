@@ -37,7 +37,24 @@ Toda task mora em `tmp/tasks/<identificador>/`, na raiz do repositório em que e
 
 - Issue existente no Plane: o ID exatamente como no Plane (ex.: `PROJ-123`). Confirmar com o usuário quando o ID vier só inferido do nome da branch.
 - Demanda sem issue no Plane: `LOCAL-<slug>`, com `slug` de 2 a 5 palavras em kebab-case descrevendo a demanda (ex.: `LOCAL-frete-gratis-acima-500`). Antes de criar, conferir com `ls tmp/tasks/` que o identificador não está em uso.
-- Quando a task local ganhar ID no Plane (pela `plane-issue` ou informado pelo usuário): renomear a pasta para o ID, registrar `Identificador anterior: LOCAL-<slug>` no cabeçalho do sumário e manter o nome das branches já criadas; as próximas usam o ID.
+- `LOCAL-<slug>` é provisório: toda task precisa de issue no Plane antes de abrir o PR. A issue é criada pela `plane-issue` ou informada pelo usuário.
+- Quando a task local ganhar ID no Plane: renomear a pasta para o ID, registrar `Identificador anterior: LOCAL-<slug>` no cabeçalho do sumário e renomear a branch da task, se já existir (ver "Branch").
+
+### Branch
+
+Cada task vira **uma branch e um PR**. A branch segue a [Conventional Branch](https://conventionalbranch.org/): `<tipo>/<identificador>-<descrição>`, tudo em minúsculas, com palavras separadas por hífen (ex.: `feat/proj-123-freight-free-shipping-threshold`).
+
+| Tipo da task | Prefixo |
+|---|---|
+| `feature`, `melhoria` | `feat/` |
+| `bug` | `fix/` |
+| `hotfix` | `hotfix/` |
+| `débito` | `chore/` |
+
+- O identificador vai em minúsculas: `PROJ-123` vira `proj-123`; `LOCAL-frete-gratis-acima-500` vira `local-frete-gratis-acima-500`. Quem lê a branch converte o ID do Plane de volta para maiúsculas.
+- A descrição tem de 2 a 5 palavras em inglês, só com `a-z`, `0-9` e hífen, sem hífen repetido nem no começo ou fim.
+- Task local que ganhou ID: renomear com `git branch -m <antiga> <nova>` (ex.: `feat/local-frete-gratis-acima-500` → `feat/proj-123-freight-free-shipping-threshold`). Se a branch antiga já estiver no remoto, publicar a nova com `git push -u origin <nova>` e só apagar a antiga do remoto com confirmação do usuário. Registrar a troca no sumário.
+- Demanda grande demais para um PR se divide em issues separadas no Plane, cada uma com a sua pasta, branch e PR; nunca em vários PRs da mesma issue.
 
 ### Arquivos
 
@@ -50,8 +67,8 @@ Todo arquivo começa com número e hífen, na ordem de criação; o nome diz o p
 | `N-issue-original.md` | `plane-issue` (texto redigido) ou `investigate` (cópia da issue do Plane) |
 | `N-plano-implementacao.md` | `implementation-plan` |
 | `N-exemplo-<assunto>.md` | `implementation-plan`, para apoiar uma decisão |
-| `N-code-review-pr-<n>.md` | `code-review` |
-| `N-pr-<n>-body.md` | `pr-description` |
+| `N-code-review.md` | `code-review` (um arquivo por rodada de revisão) |
+| `N-pr-body.md` | `pr-description` |
 
 ### Pasta antiga em `tmp/plans/`
 
@@ -70,7 +87,7 @@ Se existir `tmp/plans/<identificador>/` e não existir `tmp/tasks/<identificador
 |---|---|---|---|
 | 2026-10-18 14:02 -03 | investigate | investigação iniciada, base `develop` @ `a1b2c3d` | `1-investigacao.md` |
 | 2026-10-18 14:40 -03 | plane-issue | issue redigida e publicada como PROJ-123 | `2-issue-original.md` |
-| 2026-10-18 15:10 -03 | implementation-plan | plano criado, 2 PRs | `3-plano-implementacao.md` |
+| 2026-10-18 15:10 -03 | implementation-plan | plano criado | `3-plano-implementacao.md` |
 ```
 
 - A data vem de `date '+%Y-%m-%d %H:%M %Z'`, executado na hora; nunca estimada de memória.

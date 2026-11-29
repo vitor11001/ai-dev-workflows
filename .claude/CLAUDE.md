@@ -22,5 +22,5 @@
 - `onboarding`: analisa e resume a estrutura, arquitetura e convenções do projeto.
 - `investigate`: investiga uma demanda (bug, hotfix, feature, melhoria ou débito) e registra o estado atual do código e o sumário da task em `tmp/tasks/<ID>/`.
 - `plane-issue`: redige a issue da task a partir da investigação e publica no Plane quando confirmado.
-- `implementation-plan`: planeja a implementação da task (mapa de impacto, testes, divisão em PRs e andamento).
+- `implementation-plan`: planeja a implementação da task (mapa de impacto, testes e andamento, com um PR por task).
 - `codex-delegate`: delega trabalho pesado ao Codex CLI (`codex exec`) e revisa o resultado, para economizar tokens do Claude. Exclusiva do Claude.

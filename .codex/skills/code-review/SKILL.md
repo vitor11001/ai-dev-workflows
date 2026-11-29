@@ -73,7 +73,7 @@ necessário não vira achado da branch, mas também não é descartado.
     agrupar), nome e coesão das unidades criadas são a entrega, não cosmética: seguir
     "Reorganização de código" em [references/review-surfaces.md](references/review-surfaces.md).
 16. Gravar a revisão entregue ao usuário. Com pasta da task, em
-    `tmp/tasks/<ID>/<próximo número>-code-review-pr-<n>.md`, e registre uma linha no
+    `tmp/tasks/<ID>/<próximo número>-code-review.md`, e registre uma linha no
     `0-sumario.md` com a data de `date '+%Y-%m-%d %H:%M %Z'`; sem pasta, em
     `tmp/YYYYMMDD-HHMMSS-code-review-<slug>.md` na raiz revisada.
 

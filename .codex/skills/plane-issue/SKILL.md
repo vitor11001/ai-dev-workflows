@@ -84,9 +84,9 @@ A investigação tem `arquivo:linha`; a issue não. Traduza cada achado para o c
 
 ## Publicação
 
-Sempre perguntar antes de publicar: muita correção não vai para o Plane.
+Sempre perguntar antes de publicar. A issue no Plane é obrigatória antes de abrir o PR, mas a publicação pode esperar a revisão do texto.
 
-**Não publicar:** manter o texto em `N-issue-original.md`, registrar `issue redigida, não publicada` no sumário e deixar Plane como `não publicado`. A task continua `LOCAL-<slug>`.
+**Não publicar:** manter o texto em `N-issue-original.md`, registrar `issue redigida, não publicada` no sumário e deixar Plane como `não publicado`. A task continua `LOCAL-<slug>`; avisar o usuário que o PR fica bloqueado até a issue existir no Plane.
 
 **Publicar:** usar o script desta skill, resolvendo o caminho a partir do diretório deste `SKILL.md`:
 
@@ -99,7 +99,7 @@ python3 -I scripts/plane.py get <ID>
 
 1. Perguntar o projeto (identificador, ex.: `PROJ`) quando não for conhecido pelo sumário ou pelo usuário; `check` lista os disponíveis.
 2. Rodar `publish`. O script converte o Markdown para o HTML do editor do Plane (checklist vira `taskList`), cria a issue, relê o que foi gravado e confere os checkboxes.
-3. Com a saída `Publicada: PROJ-123`, renomear a pasta de `LOCAL-<slug>` para `PROJ-123`, registrar `Identificador anterior` no cabeçalho e a linha `publicada como PROJ-123 (<link>)` no sumário.
+3. Com a saída `Publicada: PROJ-123`, renomear a pasta de `LOCAL-<slug>` para `PROJ-123`, renomear a branch da task, se já existir (seção "Branch" da `investigate`), registrar `Identificador anterior` no cabeçalho e a linha `publicada como PROJ-123 (<link>)` no sumário.
 4. Se a saída disser `Checklist: não conferido`, informar ao usuário que a issue foi criada, mas os checkboxes não puderam ser conferidos pela API. Nunca afirmar sucesso que o script não confirmou.
 5. Em erro (configuração ausente, HTTP 401, limite de 60 requisições/minuto), mostrar a mensagem do script e manter a issue só na pasta.
 

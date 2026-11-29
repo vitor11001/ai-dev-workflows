@@ -75,12 +75,13 @@ Fora do ciclo:
 3. Atualizar a branch base do projeto (normalmente `develop`) com `git fetch` e fast-forward.
    - Se o acesso ao remoto falhar, avançar a base local até o último `origin/<base>` já baixado (`git merge --ff-only origin/<base>`), informar a falha ao usuário e registrar o commit usado.
    - Se a base avançou desde a análise do plano, conferir com `git diff --stat <commit-do-plano> HEAD -- <arquivos do escopo>` se algo relevante mudou.
-4. Criar a branch a partir da base, no formato `<n>-<identificador>-<descrição-kebab>`, em que `n` é o número do PR na divisão do plano (ex.: `1-PROJ-123-freight-free-shipping-threshold`). Sem plano, usar `1`.
+4. Criar a branch a partir da base, no formato da seção "Branch" da `investigate`: `<tipo>/<identificador>-<descrição>`, em minúsculas (ex.: `feat/proj-123-freight-free-shipping-threshold`). Task ainda local usa o slug (`fix/local-<slug>`) e tem a branch renomeada quando ganhar ID no Plane. Cada task tem uma branch e um PR.
 5. Confirmar com `git branch --show-current`. Nunca implementar direto na branch base, em `master`/`main` ou em branch de outra tarefa.
 
 Ao terminar a implementação:
 
-- Registrar no sumário uma linha ao iniciar e outra ao concluir cada PR (Status `em implementação`), com a branch.
+- Registrar no sumário uma linha ao iniciar e outra ao concluir a implementação (Status `em implementação`), com a branch.
+- Se a task ainda for `LOCAL-<slug>`, avisar que o PR só pode ser aberto depois que a issue existir no Plane (`plane-issue`), com a pasta e a branch renomeadas para o ID.
 - Atualizar a seção "Andamento" do plano com branch, commits, o que foi feito, validações executadas e pendências.
 - Registrar a evidência de cada ciclo TDD em uma linha, sem colar a saída do `pytest`: `<comportamento>: RED <comando> → falhou (<motivo>); GREEN passou`.
 - Ajuste exigido pelo `make ci`/formatador fora do escopo (ex.: arquivo que veio sem formatação da base) vai na mesma branch, em commit próprio, separado do commit da mudança.
@@ -154,8 +155,8 @@ Ao terminar a implementação:
 
 - Prefira mudanças pequenas e coesas, com uma intenção principal por entrega.
 - Como referência, tente manter a alteração abaixo de 900 linhas modificadas quando isso for viável.
-- Se a task caminhar para mais de 900 linhas modificadas, avalie se a divisão em etapas melhora a revisão.
-- Acima de 1.000 linhas modificadas, proponha divisão ou justifique claramente por que a mudança precisa ficar junta.
+- Se a task caminhar para mais de 900 linhas modificadas, avalie se dividir a demanda em issues separadas, cada uma com sua branch e PR, melhora a revisão.
+- Acima de 1.000 linhas modificadas, proponha a divisão em issues ou justifique claramente por que a mudança precisa ficar junta. Nunca divida a mesma issue em vários PRs.
 - Mudanças mecânicas, arquivos gerados, lockfiles, snapshots e renomeações amplas devem ser avaliados separadamente do tamanho do código escrito manualmente.
 - Não misture feature, refatoração ampla, formatação, renomeação e atualização de dependências no mesmo trabalho sem necessidade direta.
 - Separe refatoração preparatória de mudança comportamental quando isso facilitar revisão e reduzir risco.
@@ -194,7 +195,7 @@ Entregue a resposta final em tabelas Markdown. Texto fora das tabelas só para u
 
 | Item | Detalhe |
 |---|---|
-| Branch | `1-PROJ-123-freight-free-shipping-threshold`, criada de `develop` @ `a1b2c3d` |
+| Branch | `feat/proj-123-freight-free-shipping-threshold`, criada de `develop` @ `a1b2c3d` |
 | Comportamento | o que passou a funcionar, em uma frase |
 | Limitações e riscos | risco residual, decisão pendente ou validação não executada |
 

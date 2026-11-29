@@ -20,7 +20,7 @@ O repositório mantém dois conjuntos paralelos de skills com o mesmo conteúdo,
 - `.codex/skills/onboarding`: mapeia e resume um projeto rapidamente.
 - `.codex/skills/investigate`: investiga uma demanda (bug, hotfix, feature, melhoria ou débito) e registra o estado atual do código e o sumário da task em `tmp/tasks/<ID>/`.
 - `.codex/skills/plane-issue`: redige a issue da task a partir da investigação e publica no Plane quando confirmado (script `scripts/plane.py`).
-- `.codex/skills/implementation-plan`: planeja a implementação da task: mapa de impacto, testes, divisão em PRs e andamento.
+- `.codex/skills/implementation-plan`: planeja a implementação da task: mapa de impacto, testes e andamento, com uma branch e um PR por task.
 
 ### `.claude/`
 
@@ -98,15 +98,15 @@ Quando você pedir uma descrição de PR, o fluxo esperado deste repositório é
 
 ## Fluxo de uma task
 
-Cada demanda (bug, hotfix, feature, melhoria ou débito) mora em `tmp/tasks/<ID>/` no repositório em que será resolvida, com `<ID>` igual ao ID do Plane ou `LOCAL-<slug>` enquanto não houver issue:
+Cada demanda (bug, hotfix, feature, melhoria ou débito) mora em `tmp/tasks/<ID>/` no repositório em que será resolvida, com `<ID>` igual ao ID do Plane ou `LOCAL-<slug>` enquanto não houver issue. Cada task vira uma branch (`feat/proj-123-<descrição>`, no padrão [Conventional Branch](https://conventionalbranch.org/)) e um PR:
 
 ```
-investigate ─► plane-issue (opcional) ─► implementation-plan ─► python-implementation-workflow ─► code-review ─► pr-description
+investigate ─► plane-issue ─► implementation-plan ─► python-implementation-workflow ─► code-review ─► pr-description
 ```
 
 - `0-sumario.md` registra tipo, status, situação no Plane e uma linha datada por skill executada.
 - `investigate` é a base: `plane-issue` e `implementation-plan` a executam antes quando a investigação ainda não existe.
-- `plane-issue` sempre pergunta antes de publicar; muita correção não vai para o Plane.
+- A issue no Plane é obrigatória antes do PR. `plane-issue` sempre pergunta antes de publicar e, ao publicar, renomeia a pasta e a branch de `LOCAL-<slug>` para o ID.
 
 ### Configuração do Plane
 
