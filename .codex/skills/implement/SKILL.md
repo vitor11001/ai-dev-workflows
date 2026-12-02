@@ -27,7 +27,7 @@ Quando esta skill for usada:
 3. Não pergunte por informação que pode ser descoberta lendo o projeto.
 4. Mapeie o projeto antes de editar: leia instruções locais, estrutura, stack, pontos de entrada, testes e arquivos relacionados.
 5. Localize código existente que já resolva parte do problema antes de criar código novo.
-6. Descubra a linguagem pela seção "Linguagem do projeto" da skill `standards` e leia `references/languages/<linguagem>.md` desta skill: comandos de teste, validações amplas, migrations e dependências. Linguagem sem referência: avise o usuário, siga só este arquivo e ofereça criar a referência.
+6. Descubra a linguagem pela seção "Linguagem do projeto" da skill `standards` e leia `references/languages/<linguagem>.md` desta skill: comandos de teste, validações amplas, migrations e dependências. Linguagem sem referência: siga a orientação de `standards` em "Linguagem do projeto".
 7. Carregue o padrão do projeto pela skill `standards` (ver "Padrão de código"): ele define em que camada e em que arquivo cada parte do código entra. Identifique também os padrões locais de nomes, erros, logging e testes.
 8. Implemente a menor mudança coerente com o comportamento pedido, já na estrutura do perfil.
 9. Crie ou atualize testes para toda mudança comportamental; em bug ou regra de negócio nova, siga o "Ciclo TDD".
@@ -109,7 +109,7 @@ Ao terminar a implementação:
 
 As regras de código (idioma, tipagem, imports, arquivos e classes, tamanho de funções, documentação) e a arquitetura (camadas, pastas, onde mora a regra de negócio) ficam na skill `standards`: a base da linguagem em `references/languages/<linguagem>.md` e o perfil do projeto em `references/architectures/`.
 
-- Carregue a base e o perfil antes do primeiro ciclo TDD (passo 7 do "Procedimento"), pelo modo consultar da `standards`.
+- Carregue o perfil e as bases disponíveis antes do primeiro ciclo TDD (passo 7 do "Procedimento"), pelo modo consultar da `standards`.
 - Escreva o código já na camada e no arquivo que o perfil define, desde o primeiro GREEN. Não deixe ajuste de estrutura para uma rodada posterior.
 - Regra **sempre** vale em qualquer projeto; regra **preferido** cede ao padrão consistente que o projeto já segue.
 - Se o perfil e a task entrarem em conflito (ex.: o plano pede a regra numa view), aponte o conflito ao usuário antes de implementar.

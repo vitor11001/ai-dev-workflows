@@ -10,14 +10,15 @@ description: define, consulta e audita o padrão de código dos projetos do usu�
 Manter em um lugar só o padrão de código do usuário. As regras ficam em duas camadas:
 
 - **Base da linguagem** (`references/languages/<linguagem>.md`, ver "Linguagem do projeto"): o que vale para qualquer projeto daquela linguagem, como tipagem, imports, idioma e tamanho de funções.
-- **Perfil de arquitetura** (`references/architectures/<perfil>.md`): o que muda de um estilo de projeto para outro, como camadas, pastas e onde mora a regra de negócio. Cada perfil declara a linguagem e herda a base dela.
+- **Perfil de arquitetura** (`references/architectures/<perfil>.md`): o que muda de um estilo de projeto para outro, como camadas, pastas e onde mora a regra de negócio. Cada perfil declara as linguagens usadas e herda as bases disponíveis.
 
 | Perfil | Linguagem | Arquivo |
 |---|---|---|
 | `django-drf` | Python | [references/architectures/django-drf.md](references/architectures/django-drf.md) |
 | `fastapi-sqlmodel` | Python | [references/architectures/fastapi-sqlmodel.md](references/architectures/fastapi-sqlmodel.md) |
+| `tauri-nextjs` | Rust e TypeScript | [references/architectures/tauri-nextjs.md](references/architectures/tauri-nextjs.md) |
 
-Os padrões de **testes** continuam na skill `tests`; o perfil só aponta para a referência dela.
+A skill `tests` define as convenções e ferramentas de teste. O perfil descreve o que verificar em cada camada e aponta para as referências disponíveis.
 
 ## Força das regras
 
@@ -36,12 +37,13 @@ Esta seção é a fonte única da linguagem para a `standards`, a `implement` e 
 |---|---|---|
 | `python` | `pyproject.toml`, `requirements*.txt`, `setup.py`, `setup.cfg` | `standards`, `implement` e `tests`: `references/languages/python.md` |
 | `rust` | `Cargo.toml` | sem referência ainda |
+| `typescript` | `tsconfig.json` | sem referência ainda |
 | `go` | `go.mod` | sem referência ainda |
 
-1. Com perfil de arquitetura, vale a linguagem que o perfil declara.
+1. Com perfil de arquitetura, use as linguagens que ele declara. Para uma task com recorte em uma camada, use a linguagem dessa camada.
 2. Sem perfil, vale a linguagem dos sinais encontrados na raiz do repositório.
 3. Repositório com mais de uma linguagem: vale a dos arquivos que a task vai tocar (o sinal mais próximo deles na árvore).
-4. Linguagem sem referência: avisar o usuário, aplicar só as regras gerais de cada skill e oferecer o modo **definir** para criar as três referências. Nunca inventar as regras da linguagem.
+4. Linguagem sem referência: avisar o usuário, aplicar as regras gerais de cada skill e o perfil de arquitetura identificado, e oferecer o modo **definir** para criar as três referências. Nunca inventar as regras da linguagem.
 
 Linguagem nova ganha as três referências (`standards`, `implement`, `tests`) de uma vez, e a linha da tabela troca "sem referência ainda" pelo arquivo.
 
@@ -60,7 +62,7 @@ Para descobrir o perfil de um projeto, nesta ordem:
 Usado pelas outras skills antes de escrever ou revisar código.
 
 1. Descobrir o perfil (ver "Perfil do projeto").
-2. Ler a base da linguagem e o perfil inteiros.
+2. Ler o perfil inteiro e as bases disponíveis das linguagens no escopo da task.
 3. Aplicar as regras **sempre** em todo código novo ou alterado. Aplicar as regras **preferido** só onde o projeto não segue outro padrão claro; nesse caso, seguir o projeto.
 
 ### Definir
@@ -77,7 +79,7 @@ Quando o usuário quer criar ou ajustar um perfil ou a base.
 
 Só leitura: compara um projeto com o padrão e não altera código.
 
-1. Descobrir o perfil e ler a base e o perfil.
+1. Descobrir e ler o perfil inteiro e as bases disponíveis das linguagens auditadas.
 2. Para cada regra, procurar evidência no código (`rg`, estrutura de pastas, contagem de linhas) e medir a extensão: quantos arquivos ou módulos seguem e quantos não seguem.
 3. Separar **diferença** (o projeto não segue a regra, ou segue de forma inconsistente) de **escolha do projeto** (o projeto segue outro padrão de forma consistente). Escolha do projeto em regra **preferido** é registrada, mas não vira recomendação.
 4. Para testes, rodar o modo auditar da `tests` no recorte combinado com o usuário, em vez de repetir a análise.

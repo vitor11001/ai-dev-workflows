@@ -19,7 +19,7 @@ Use esta skill quando o usuário pedir algo como:
 ## Procedimento
 
 1. Identifique o modo: **criar**, **refatorar** ou **auditar**. Pedido misto (criar testes num arquivo legado) usa os dois primeiros, nessa ordem de prioridade: criar o que foi pedido e propor a refatoração.
-2. Descubra a linguagem do projeto pela seção "Linguagem do projeto" da skill `standards` e leia `references/languages/<linguagem>.md`. Ela diz a ferramenta, a organização, o estilo legado e a referência de framework a ler em seguida; leia **só** a do framework do alvo. Linguagem sem referência: avise o usuário, aplique só as regras deste arquivo e ofereça criar a referência.
+2. Descubra a linguagem do projeto pela seção "Linguagem do projeto" da skill `standards` e leia `references/languages/<linguagem>.md`. Ela diz a ferramenta, a organização, o estilo legado e a referência de framework a ler em seguida; leia **só** a do framework do alvo. Linguagem sem referência: siga a orientação de `standards` em "Linguagem do projeto".
 3. Leia o código de produção, a responsabilidade do componente (invariantes, docs da área, `AGENTS.md` da pasta de testes), os testes existentes e as fixtures/factories relacionadas. O padrão já usado pelo projeto prevalece sobre as referências; elas valem quando o projeto ainda não tem padrão.
 4. Procure estilo legado nos arquivos de teste do escopo (ver "Estilo legado") e informe o que encontrar.
 5. Para escolher o que cobrir ou o que preservar, consulte [references/scenarios-by-target.md](references/scenarios-by-target.md).

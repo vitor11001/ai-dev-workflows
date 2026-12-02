@@ -18,7 +18,7 @@ O repositório mantém dois conjuntos paralelos de skills com o mesmo conteúdo,
 - `.codex/skills/code-review`: revisa branch, diff ou PR com foco em bugs, regressões, segurança, contratos e testes, conferindo o perfil de padrão do projeto, e entrega achados com veredito.
 - `.codex/skills/commit`: gera mensagens de commit com base no diff e no estilo dos commits recentes; só commita quando pedido.
 - `.codex/skills/onboarding`: mapeia e resume um projeto rapidamente.
-- `.codex/skills/standards`: define, consulta e audita o padrão de código, com uma base por linguagem e um perfil por arquitetura (`django-drf`, `fastapi-sqlmodel`). Também é a fonte única da linguagem do projeto. A implementação, o plano, os testes e a review leem o perfil (ver "Padrão de código").
+- `.codex/skills/standards`: define, consulta e audita o padrão de código, com uma base por linguagem e um perfil por arquitetura (`django-drf`, `fastapi-sqlmodel`, `tauri-nextjs`). Também é a fonte única da linguagem do projeto. A implementação, o plano, os testes e a review leem o perfil (ver "Padrão de código").
 - `.codex/skills/task`: ponto de entrada do fluxo; lê o sumário da task, mostra a etapa atual e roda a próxima skill.
 - `.codex/skills/investigate`: investiga uma demanda (bug, hotfix, feature, melhoria ou débito) e registra o estado atual do código e o sumário da task em `tmp/tasks/<ID>/`.
 - `.codex/skills/issue`: redige a issue da task a partir da investigação e publica no Plane quando confirmado (script `scripts/plane.py`).
@@ -151,7 +151,7 @@ Investigar levanta **o que existe**; planejar decide **o que fazer**; implementa
 A skill `standards` guarda o padrão em duas camadas:
 
 - **Base da linguagem** (`standards/references/languages/<linguagem>.md`): regras de qualquer projeto daquela linguagem (tipagem, imports, idioma, tamanho de funções).
-- **Perfil de arquitetura** (`standards/references/architectures/<perfil>.md`): camadas, pastas, onde mora a regra de negócio e a camada de cada teste. Hoje: `django-drf` e `fastapi-sqlmodel`.
+- **Perfil de arquitetura** (`standards/references/architectures/<perfil>.md`): camadas, pastas, onde mora a regra de negócio e a camada de cada teste. Perfis disponíveis: `django-drf`, `fastapi-sqlmodel` e `tauri-nextjs`.
 
 Cada regra tem uma força: **sempre** vale em qualquer projeto; **preferido** cede ao padrão consistente que o projeto já segue durante uma task e aparece como diferença na auditoria. A `planning` desenha, a `implement` escreve (com o TDD já na camada certa), a `tests` testa e a `code-review` revisa contra o mesmo perfil.
 
