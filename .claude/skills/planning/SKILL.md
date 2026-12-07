@@ -1,6 +1,6 @@
 ---
 name: planning
-description: planeja a implementação de uma demanda já investigada (o como) em Markdown, em tmp/tasks/<ID>/: mapa de impacto com o efeito da mudança, desenho, testes em ordem de ciclos TDD, perguntas com recomendação, premissas e andamento, para uma branch e um PR por task. use quando o usuário quiser transformar uma task, issue, review ou conversa em plano de implementação, atualizar escopo após review, criar checklist para outra LLM implementar ou registrar decisões e perguntas pendentes. se a task ainda não foi investigada, roda a investigate antes; para redigir a issue, use issue.
+description: planeja a implementação de uma demanda já investigada (o como) em Markdown, na pasta da task: mapa de impacto com o efeito da mudança, desenho, testes em ordem de ciclos TDD, perguntas com recomendação, premissas e andamento, para uma branch e um PR por task. use quando o usuário quiser transformar uma task, issue, review ou conversa em plano de implementação, atualizar escopo após review, criar checklist para outra LLM implementar ou registrar decisões e perguntas pendentes. se a task ainda não foi investigada, roda a investigate antes; para redigir a issue, use issue.
 ---
 
 # Plano de Implementação
@@ -27,10 +27,10 @@ Planejar a implementação de forma executável, a partir da investigação da t
 
 ## Pasta da task
 
-- A task mora em `tmp/tasks/<ID>/`; as regras completas (identificador, `LOCAL-<slug>`, arquivos, pasta antiga) estão na skill `investigate`.
+- A `<pasta da task>` fica fora do repositório. Descubra o caminho com `python3 -I <skills>/investigate/scripts/tasks.py dir <ID>` (`<skills>` é a pasta acima do diretório desta skill), executado dentro do repositório da task; saída 3 significa que é preciso perguntar o diretório ao usuário. As regras completas (onde fica, identificador, `LOCAL-<slug>`, arquivos, pasta antiga) estão em "Pasta da task" da skill `investigate`.
 - Encontre os arquivos pelo nome (`*-investigacao.md`, `*-issue-original.md`, `*-plano-implementacao.md`), nunca pelo número; ao criar arquivo, continue a numeração.
 - Ao rodar, registre uma linha no `0-sumario.md` com a data de `date '+%Y-%m-%d %H:%M %Z'`: `| <data> | <skill> | <o que fez> | <arquivo> |`. Atualize o cabeçalho quando Status ou Plane mudarem.
-- Pasta antiga em `tmp/plans/<ID>/`: siga "Pasta antiga em `tmp/plans/`" da skill `investigate`.
+- Pasta antiga em `tmp/tasks/<ID>/` ou `tmp/plans/<ID>/`: siga "Pasta antiga em `tmp/`" da skill `investigate`.
 
 Apoios visuais a uma decisão (tabelas de antes/depois, payloads, telas de relatório) vão em `N-exemplo-<assunto>.md`, criados quando a pergunta ficar difícil de entender só com texto.
 
@@ -241,7 +241,7 @@ Entregue em tabelas Markdown, com uma frase de resumo antes e as perguntas pende
 
 | Item | Detalhe |
 |---|---|
-| Plano | `tmp/tasks/<ID>/N-plano-implementacao.md` (criado ou atualizado) |
+| Plano | `<pasta da task>/N-plano-implementacao.md` (criado ou atualizado) |
 | Branch | `<tipo>/<identificador>-<descrição>` e o efeito no contrato (não muda, aditivo, breaking) |
 | Decisões adicionadas | uma por linha |
 | Perguntas pendentes | as do próximo bloco, numeradas |

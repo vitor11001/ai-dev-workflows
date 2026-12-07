@@ -33,10 +33,10 @@ Antes de escrever a versão final, ler [references/issue-pattern.md](references/
 
 ## Pasta da task
 
-- A task mora em `tmp/tasks/<ID>/`; as regras completas (identificador, `LOCAL-<slug>`, arquivos, pasta antiga) estão na skill `investigate`.
+- A `<pasta da task>` fica fora do repositório. Descubra o caminho com `python3 -I <skills>/investigate/scripts/tasks.py dir <ID>` (`<skills>` é a pasta acima do diretório desta skill), executado dentro do repositório da task; saída 3 significa que é preciso perguntar o diretório ao usuário. As regras completas (onde fica, identificador, `LOCAL-<slug>`, arquivos, pasta antiga) estão em "Pasta da task" da skill `investigate`.
 - Encontre os arquivos pelo nome (`*-investigacao.md`, `*-issue-original.md`, `*-plano-implementacao.md`), nunca pelo número; ao criar arquivo, continue a numeração.
 - Ao rodar, registre uma linha no `0-sumario.md` com a data de `date '+%Y-%m-%d %H:%M %Z'`: `| <data> | <skill> | <o que fez> | <arquivo> |`. Atualize o cabeçalho quando Status ou Plane mudarem.
-- Pasta antiga em `tmp/plans/<ID>/`: siga "Pasta antiga em `tmp/plans/`" da skill `investigate`.
+- Pasta antiga em `tmp/tasks/<ID>/` ou `tmp/plans/<ID>/`: siga "Pasta antiga em `tmp/`" da skill `investigate`.
 
 ## Estrutura da issue
 
@@ -121,7 +121,7 @@ Se a configuração não existir, mostrar este modelo e pedir ao usuário para c
 | Item | Detalhe |
 |---|---|
 | Título | `<título>` |
-| Arquivo | `tmp/tasks/<ID>/N-issue-original.md` |
+| Arquivo | `<pasta da task>/N-issue-original.md` |
 | Plane | `publicado como PROJ-123 (<link>)`, `não publicado` ou o erro do script |
 | Checklist | conferido pelo script, ou o motivo de não ter sido |
 | Desdobramentos | tasks sugeridas fora do recorte, uma por linha |

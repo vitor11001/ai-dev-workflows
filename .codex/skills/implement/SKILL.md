@@ -64,14 +64,14 @@ Fora do ciclo:
 
 ### Pasta da task
 
-- A task mora em `tmp/tasks/<ID>/`; as regras completas (identificador, `LOCAL-<slug>`, arquivos, pasta antiga) estão na skill `investigate`.
+- A `<pasta da task>` fica fora do repositório. Descubra o caminho com `python3 -I <skills>/investigate/scripts/tasks.py dir <ID>` (`<skills>` é a pasta acima do diretório desta skill), executado dentro do repositório da task; saída 3 significa que é preciso perguntar o diretório ao usuário. As regras completas (onde fica, identificador, `LOCAL-<slug>`, arquivos, pasta antiga) estão em "Pasta da task" da skill `investigate`.
 - Encontre os arquivos pelo nome (`*-investigacao.md`, `*-issue-original.md`, `*-plano-implementacao.md`), nunca pelo número; ao criar arquivo, continue a numeração.
 - Ao rodar, registre uma linha no `0-sumario.md` com a data de `date '+%Y-%m-%d %H:%M %Z'`: `| <data> | <skill> | <o que fez> | <arquivo> |`. Atualize o cabeçalho quando Status ou Plane mudarem.
-- Pasta antiga em `tmp/plans/<ID>/`: siga "Pasta antiga em `tmp/plans/`" da skill `investigate`.
+- Pasta antiga em `tmp/tasks/<ID>/` ou `tmp/plans/<ID>/`: siga "Pasta antiga em `tmp/`" da skill `investigate`.
 
 ### Antes de editar qualquer arquivo
 
-1. Identificar a task: ID do Plane (ex.: `PROJ-123`) ou identificador local (`LOCAL-<slug>`). Se a pasta não existir, criar `tmp/tasks/LOCAL-<slug>/` só com o `0-sumario.md` (tipo e Status `em implementação`), para que a task pequena feita direto também tenha histórico; investigação e plano não são obrigatórios.
+1. Identificar a task: ID do Plane (ex.: `PROJ-123`) ou identificador local (`LOCAL-<slug>`). Se a pasta não existir, criar a `<pasta da task>` de `LOCAL-<slug>` só com o `0-sumario.md` (tipo e Status `em implementação`), para que a task pequena feita direto também tenha histórico; investigação e plano não são obrigatórios.
 2. Ler o `0-sumario.md` e os arquivos da pasta: investigação, issue e plano. As decisões do plano prevalecem sobre a issue; divergência entre plano e pedido atual deve ser apontada ao usuário antes de implementar.
 3. Atualizar a branch base do projeto (normalmente `develop`) com `git fetch` e fast-forward.
    - Se o acesso ao remoto falhar, avançar a base local até o último `origin/<base>` já baixado (`git merge --ff-only origin/<base>`), informar a falha ao usuário e registrar o commit usado.

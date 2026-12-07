@@ -1,6 +1,6 @@
 ---
 name: investigate
-description: investiga uma demanda no código antes de decidir o que fazer com ela — bug, hotfix, feature nova, melhoria ou débito técnico — e registra o estado atual, o mapa do código e as hipóteses em tmp/tasks/<ID>/. use quando o usuário pedir para investigar, entender, analisar ou levantar o contexto de um problema, de uma funcionalidade nova ou de uma issue existente do Plane. é a base da issue (redigir a issue) e da planning (planejar a implementação); não redige issue nem planeja solução.
+description: investiga uma demanda no código antes de decidir o que fazer com ela — bug, hotfix, feature nova, melhoria ou débito técnico — e registra o estado atual, o mapa do código e as hipóteses na pasta da task. use quando o usuário pedir para investigar, entender, analisar ou levantar o contexto de um problema, de uma funcionalidade nova ou de uma issue existente do Plane. é a base da issue (redigir a issue) e da planning (planejar a implementação); não redige issue nem planeja solução.
 ---
 
 # Investigação de Demanda
@@ -31,12 +31,27 @@ Não use para corrigir: corrigir é da `implement`, que começa desta investiga�
 
 ## Pasta da task
 
-Toda task mora em `tmp/tasks/<identificador>/`, na raiz do repositório em que ela será resolvida. Esta skill é dona destas regras; as demais skills seguem o mesmo contrato.
+Toda task mora em `<diretório das tasks>/<repositório>/<identificador>/`, fora do repositório, para que todas as worktrees usem a mesma pasta. Esta skill é dona destas regras; as demais skills seguem o mesmo contrato e chamam essa pasta de `<pasta da task>`.
+
+### Onde fica
+
+Descobrir o caminho sempre pelo script desta skill, resolvido a partir do diretório deste `SKILL.md` e executado dentro do repositório em que a task será resolvida; nunca montar o caminho à mão:
+
+```bash
+python3 -I scripts/tasks.py dir          # pasta das tasks deste repositório
+python3 -I scripts/tasks.py dir <ID>     # pasta da task
+python3 -I scripts/tasks.py set <pasta>  # salva o diretório geral das tasks
+```
+
+- `dir` só informa o caminho; quem cria a pasta é a skill que vai gravar nela.
+- **Saída 3 (não configurado):** perguntar "Em qual diretório quer guardar as tasks?", sugerindo `~/Documentos/tasks`, e salvar a resposta com `set`. A escolha fica em `~/.config/ai-dev-workflows/tasks.env` e vale para todos os repositórios, no Claude e no Codex; não perguntar de novo. Nunca escolher o diretório sem a resposta do usuário.
+- **Trocar o diretório:** quando o usuário pedir, rodar `set` com o novo e propor mover as tasks que já existem.
+- **`Pasta antiga encontrada`:** ver "Pasta antiga em `tmp/`".
 
 ### Identificador
 
 - Issue existente no Plane: o ID exatamente como no Plane (ex.: `PROJ-123`). Confirmar com o usuário quando o ID vier só inferido do nome da branch.
-- Demanda sem issue no Plane: `LOCAL-<slug>`, com `slug` de 2 a 5 palavras em kebab-case descrevendo a demanda (ex.: `LOCAL-frete-gratis-acima-500`). Antes de criar, conferir com `ls tmp/tasks/` que o identificador não está em uso.
+- Demanda sem issue no Plane: `LOCAL-<slug>`, com `slug` de 2 a 5 palavras em kebab-case descrevendo a demanda (ex.: `LOCAL-frete-gratis-acima-500`). Antes de criar, conferir na pasta das tasks do repositório (`tasks.py dir`) que o identificador não está em uso.
 - `LOCAL-<slug>` é provisório: toda task precisa de issue no Plane antes de abrir o PR. A issue é criada pela `issue` ou informada pelo usuário.
 - Quando a task local ganhar ID no Plane: renomear a pasta para o ID, registrar `Identificador anterior: LOCAL-<slug>` no cabeçalho do sumário e renomear a branch da task, se já existir (ver "Branch").
 
@@ -74,11 +89,16 @@ Todo arquivo começa com número e hífen, na ordem de criação; o nome diz o p
 
 ### Trabalho avulso, sem pasta da task
 
-Revisar o PR de outra pessoa, ou gerar texto fora do fluxo, não cria pasta da task nem sumário. O arquivo vai na raiz de `tmp/`, no padrão `tmp/<AAAAMMDD-HHMM>-<skill>-<slug>.md`, com a data de `date '+%Y%m%d-%H%M'` e o `slug` tirado da branch ou do assunto (ex.: `tmp/20261129-0330-pr-body-feat-proj-123.md`). A `delegate` usa uma pasta no mesmo padrão: `tmp/<AAAAMMDD-HHMM>-codex-<slug>/`.
+Revisar o PR de outra pessoa, ou gerar texto fora do fluxo, não cria pasta da task nem sumário. O arquivo vai na raiz de `tmp/` do repositório, no padrão `tmp/<AAAAMMDD-HHMM>-<skill>-<slug>.md`, com a data de `date '+%Y%m%d-%H%M'` e o `slug` tirado da branch ou do assunto (ex.: `tmp/20261129-0330-pr-body-feat-proj-123.md`). A `delegate` usa uma pasta no mesmo padrão: `tmp/<AAAAMMDD-HHMM>-codex-<slug>/`.
 
-### Pasta antiga em `tmp/plans/`
+### Pasta antiga em `tmp/`
 
-Se existir `tmp/plans/<identificador>/` e não existir `tmp/tasks/<identificador>/`, propor ao usuário mover a pasta. Ao mover, criar o `0-sumario.md` com uma linha por arquivo existente, datada pelo `stat` do arquivo e marcada como `(data reconstruída)`. Pastas antigas usam `1-issue-original.md` e `2-plano-implementacao.md`, que continuam válidos pelo nome.
+Antes, as tasks moravam no `tmp/tasks/` (e, antes disso, no `tmp/plans/`) do repositório. O script avisa quando a task ainda tem pasta ali, na worktree atual ou no checkout principal.
+
+- `<pasta da task>` ainda não existe: propor ao usuário mover a antiga para lá. Se ele recusar, continuar na antiga.
+- As duas existem: usar a nova, avisar o usuário e não mover nem sobrescrever nada sem confirmação.
+
+Ao mover uma pasta sem `0-sumario.md`, criá-lo com uma linha por arquivo existente, datada pelo `stat` do arquivo e marcada como `(data reconstruída)`. Pastas antigas usam `1-issue-original.md` e `2-plano-implementacao.md`, que continuam válidos pelo nome.
 
 ## Sumário
 
@@ -195,7 +215,7 @@ Entregue em tabelas Markdown, com uma frase de resumo antes:
 
 | Item | Detalhe |
 |---|---|
-| Task | `tmp/tasks/<identificador>/`, tipo `<tipo>` |
+| Task | `<pasta da task>`, tipo `<tipo>` |
 | Base | `<branch>` @ `<commit>` |
 | Conclusão | causa provável, encaixe da feature ou validade da issue, em uma frase |
 | Hipóteses abertas | o que não foi confirmado e como confirmar |

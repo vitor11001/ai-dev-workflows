@@ -122,6 +122,17 @@ if grep -rn 'task-planner\|write-issue\|/tmp/NNN\|2-plano-implementacao.md` para
   exit 1
 fi
 
+# A pasta da task vem do script da investigate, igual em todas as worktrees; `tmp/tasks` só
+# aparece nas regras de pasta antiga.
+for skill_name in investigate issue planning implement task pr code-review; do
+  grep -Fq 'tasks.py dir' "$codex_skills/$skill_name/SKILL.md" || { printf '%s não usa o script da pasta da task\n' "$skill_name" >&2; exit 1; }
+done
+grep -Fq 'tasks.py dir' "$delegate/SKILL.md"
+if grep -rn --include='*.md' --include='*.yaml' 'tmp/tasks' "$codex_skills" "$claude_skills" | grep -v 'antiga\|Antes, as tasks'; then
+  printf 'tmp/tasks usado como destino\n' >&2
+  exit 1
+fi
+
 # issue pergunta antes de publicar e publica pelo script, que confere a checklist.
 grep -Fq 'Publico no Plane?' "$codex_skills/issue/SKILL.md"
 grep -Fq 'scripts/plane.py publish' "$codex_skills/issue/SKILL.md"

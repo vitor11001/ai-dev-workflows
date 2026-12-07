@@ -43,8 +43,9 @@ Delegar é uma forma de executar a etapa `implement` da task; quem cuida da task
 - Anotar o estado: `git status --short` e `git rev-parse HEAD`, na raiz do repositório.
 - Com alterações do usuário não commitadas, rodar o Codex com `--worktree` (cópia separada), para o diff dele não se misturar com o do usuário. Avisar o usuário que o resultado fica no worktree.
 - Descobrir a linguagem e o perfil do projeto pela `standards`, para citá-los no briefing.
-- Criar a pasta de trabalho: `tmp/tasks/<ID>/codex/` quando houver ID de task; senão
-  `tmp/<AAAAMMDD-HHMM>-codex-<slug>/` ("Trabalho avulso" da `investigate`). Garantir que `tmp/` está ignorado pelo git.
+- Criar a pasta de trabalho: `<pasta da task>/codex/` quando houver ID de task (caminho de
+  `tasks.py dir <ID>`, ver "Onde fica" da `investigate`); senão
+  `tmp/<AAAAMMDD-HHMM>-codex-<slug>/` ("Trabalho avulso" da `investigate`). Se usar `tmp/`, garantir que está ignorado pelo git.
 
 ### 2. Escrever o briefing (`brief.md`)
 
@@ -57,7 +58,7 @@ O Codex não vê esta conversa e roda sem interação. O briefing precisa ser au
 # Como trabalhar
 - Use $implement para implementar e $tests para os testes, com o ciclo TDD.
 - Linguagem: <python>. Perfil de padrão: <django-drf> (skill $standards).
-- Plano: <tmp/tasks/<ID>/N-plano-implementacao.md>, quando existir; siga a ordem de "Testes necessários".
+- Plano: <caminho absoluto de N-plano-implementacao.md>, quando existir (fica fora do repositório; só leitura); siga a ordem de "Testes necessários".
 - Não crie branch, não escreva no `0-sumario.md` nem no plano, não commite, não faça push.
 - Não pergunte nada: você roda sem interação. Dúvida que bloqueia vai em `pending` e você para.
 

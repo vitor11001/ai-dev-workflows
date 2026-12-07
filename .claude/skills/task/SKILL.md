@@ -1,6 +1,6 @@
 ---
 name: task
-description: ponto de entrada do fluxo de uma task. lê o 0-sumario.md em tmp/tasks/<ID>/, mostra em que etapa a task está e roda a próxima skill (investigate, issue, planning, implement, code-review ou pr) depois da confirmação do usuário. use quando o usuário chamar /task, perguntar qual é o próximo passo, onde parou ou como continuar uma task, ou não souber qual skill usar para uma demanda.
+description: ponto de entrada do fluxo de uma task. lê o 0-sumario.md da pasta da task, mostra em que etapa a task está e roda a próxima skill (investigate, issue, planning, implement, code-review ou pr) depois da confirmação do usuário. use quando o usuário chamar /task, perguntar qual é o próximo passo, onde parou ou como continuar uma task, ou não souber qual skill usar para uma demanda.
 ---
 
 # Task
@@ -11,10 +11,12 @@ Tirar do usuário a decisão de qual skill usar. O `0-sumario.md` da task guarda
 
 ## Fluxo
 
+O caminho da `<pasta da task>` vem de `tasks.py dir <ID>` da `investigate` (ver "Onde fica" nela); se o diretório ainda não estiver configurado, perguntar ao usuário antes de seguir.
+
 1. **Identificar a task**, nesta ordem:
    - pelo argumento (`PROJ-123` ou `LOCAL-<slug>`);
    - pela branch atual, no formato da seção "Branch" da `investigate`: `feat/proj-123-...` → `PROJ-123`, `fix/local-<slug>-...` → `LOCAL-<slug>`;
-   - senão, listar `ls tmp/tasks/` com o Status de cada sumário e perguntar qual é.
+   - senão, listar a pasta das tasks do repositório (`tasks.py dir`) com o Status de cada sumário e perguntar qual é.
    - Demanda nova descrita em texto, sem pasta: a etapa é "sem pasta".
 2. **Ler o estado:** o cabeçalho do `0-sumario.md` (Tipo, Status, Plane) e as últimas linhas da tabela.
 3. **Conferir o estado real** quando ele pode ter mudado fora das skills:
