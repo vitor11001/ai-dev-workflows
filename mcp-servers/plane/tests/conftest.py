@@ -1,18 +1,23 @@
 """Fixtures comuns: servidor falso do Plane, configuração e cliente."""
 
+import asyncio
 import importlib.util
 import json
 import threading
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 from types import ModuleType
 
 import pytest
+from mcp import Client
 
 from plane_mcp.client import PlaneClient
 from plane_mcp.config import load_config
 from plane_mcp.resolver import Resolver
+from plane_mcp.server import build_server
+
+from failures import ToolFailure
 
 FAKE_SERVER_PATH = Path(__file__).resolve().parents[3] / "tests/fixtures/plane_fake_server.py"
 
@@ -126,3 +131,19 @@ def second_project(plane: FakeServer) -> dict:
     plane.data.projects.append(project)
     plane.data.states["outro-uuid"] = [{"id": "st-qa", "name": "Em QA", "group": "started"}]
     return project
+
+
+@pytest.fixture
+def call(config_file: Path) -> Callable[..., str]:
+    """Chama uma ferramenta pelo protocolo MCP e devolve o texto; erro vira ToolFailure."""
+    server = build_server()
+
+    async def run(name: str, arguments: dict) -> str:
+        async with Client(server) as session:
+            result = await session.call_tool(name, arguments)
+        text = "\n".join(block.text for block in result.content)
+        if result.is_error:
+            raise ToolFailure(text)
+        return text
+
+    return lambda name, **arguments: asyncio.run(run(name, arguments))
