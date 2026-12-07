@@ -7,7 +7,10 @@ from pathlib import Path
 
 from mcp import Client, StdioServerParameters, stdio_client
 
-TOOLS = {"plane_context": True, "search_issues": True, "get_issue": True}
+TOOLS = {
+    "plane_context": True, "search_issues": True, "get_issue": True,
+    "create_issue": False, "update_issue": False, "add_comment": False,
+}
 
 
 async def _session(config: Path, tool: str) -> tuple[dict[str, bool], bool, str]:

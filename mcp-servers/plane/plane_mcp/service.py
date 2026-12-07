@@ -1,11 +1,26 @@
 """Operações do Plane oferecidas pelas ferramentas, com a resposta em texto curto."""
 
-from typing import Self
+from dataclasses import dataclass
+from typing import Any, Self
 
 from plane_mcp.client import PlaneClient, parse_issue_id
-from plane_mcp.content import html_to_markdown, unsupported_elements
+from plane_mcp.config import PlaneError
+from plane_mcp.content import count_task_items, html_to_markdown, markdown_to_html, unsupported_elements
+from plane_mcp.description import read_description
 from plane_mcp.resolver import Resolver
 from plane_mcp.search import IssueIndex
+
+
+@dataclass(frozen=True)
+class IssueFields:
+    """Campos de uma issue a gravar, com nomes legíveis; `None` deixa o campo como está."""
+
+    name: str | None = None
+    description_file: str | None = None
+    state: str | None = None
+    assignees: list[str] | None = None
+    priority: str | None = None
+    labels: list[str] | None = None
 
 
 class PlaneService:
@@ -66,6 +81,82 @@ class PlaneService:
         if comments:
             parts.append(self._comments(project_id, issue["id"]))
         return "\n\n".join(part for part in parts if part)
+
+    def create(self, project: str, fields: IssueFields) -> str:
+        """Cria a issue e confere a checklist gravada."""
+        found = self._resolver.project(project)
+        path = f"projects/{found['id']}/work-items/"
+        payload = self._payload(found["id"], fields)
+        created = self._write("POST", path, payload, found["id"])
+        issue_id = f"{found['identifier']}-{created['sequence_id']}"
+        check = self._check_tasks(f"{path}{created['id']}/", payload)
+        return f"Criada: {issue_id}\nLink: {self._client.browse_link(issue_id)}\nChecklist: {check}"
+
+    def update(self, issue_id: str, fields: IssueFields, replace_unsupported: bool) -> str:
+        """Grava só os campos informados; não troca corpo que perderia conteúdo sem autorização."""
+        issue_id, issue = self._load(issue_id)
+        payload = self._payload(issue["project"], fields)
+        if not payload:
+            raise PlaneError("Informe ao menos um campo para atualizar.")
+        lost = unsupported_elements(issue.get("description_html") or "") if "description_html" in payload else []
+        if lost and not replace_unsupported:
+            raise PlaneError(
+                f"Trocar o corpo de {issue_id} apagaria: {', '.join(lost)}. Nada foi alterado. "
+                "Use replace_unsupported=true só se o usuário autorizar essa perda."
+            )
+        path = f"projects/{issue['project']}/work-items/{issue['id']}/"
+        self._write("PATCH", path, payload, issue["project"])
+        lines = [f"Atualizada: {issue_id}", f"Link: {self._client.browse_link(issue_id)}",
+                 f"Campos: {', '.join(payload)}"]
+        if "description_html" in payload:
+            lines.append(f"Checklist: {self._check_tasks(path, payload)}")
+        return "\n".join(lines)
+
+    def comment(self, issue_id: str, text: str) -> str:
+        """Adiciona um comentário escrito em Markdown."""
+        if not text.strip():
+            raise PlaneError("Comentário vazio.")
+        issue_id, issue = self._load(issue_id)
+        path = f"projects/{issue['project']}/work-items/{issue['id']}/comments/"
+        self._write("POST", path, {"comment_html": markdown_to_html(text)}, issue["project"])
+        return f"Comentário adicionado: {issue_id}\nLink: {self._client.browse_link(issue_id)}"
+
+    def _payload(self, project_id: str, fields: IssueFields) -> dict[str, object]:
+        """Valida e traduz os campos para o formato da API, antes de qualquer escrita."""
+        payload: dict[str, object] = {}
+        if fields.name is not None:
+            payload["name"] = fields.name.strip()
+            if not payload["name"]:
+                raise PlaneError("O título da issue está vazio.")
+        if fields.description_file is not None:
+            payload["description_html"] = markdown_to_html(read_description(fields.description_file))
+        if fields.state is not None:
+            payload["state"] = self._resolver.state_id(project_id, fields.state)
+        if fields.assignees is not None:
+            payload["assignees"] = self._resolver.member_ids(project_id, fields.assignees)
+        if fields.priority is not None:
+            payload["priority"] = fields.priority
+        if fields.labels is not None:
+            payload["labels"] = self._resolver.label_ids(project_id, fields.labels)
+        return payload
+
+    def _write(self, method: str, path: str, payload: dict[str, object], project_id: str) -> Any:
+        try:
+            return self._client.request(method, path, payload)
+        finally:
+            # Também em erro: a escrita pode ter sido gravada sem resposta.
+            self._index.invalidate(project_id)
+
+    def _check_tasks(self, path: str, payload: dict[str, object]) -> str:
+        """Confere os checkboxes gravados; falha vira aviso, porque a escrita já aconteceu."""
+        expected = count_task_items(str(payload["description_html"]))
+        try:
+            stored = count_task_items(self._client.request("GET", path).get("description_html") or "")
+        except PlaneError as exc:
+            return f"não conferida ({exc})"
+        if stored != expected:
+            return f"não conferida: esperados {expected} checkboxes, gravados {stored}"
+        return f"{stored} checkboxes conferidos"
 
     def _load(self, issue_id: str) -> tuple[str, dict]:
         """Busca a issue e devolve o identificador normalizado junto."""

@@ -146,4 +146,4 @@ def call(config_file: Path) -> Callable[..., str]:
             raise ToolFailure(text)
         return text
 
-    return lambda name, **arguments: asyncio.run(run(name, arguments))
+    return lambda tool, /, **arguments: asyncio.run(run(tool, arguments))
