@@ -122,10 +122,14 @@ if grep -rn 'task-planner\|write-issue\|/tmp/NNN\|2-plano-implementacao.md` para
   exit 1
 fi
 
-# issue pergunta antes de publicar e publica pelo script, que confere a checklist.
+# issue pergunta antes de publicar e as skills usam o MCP do Plane, o único cliente do repositório.
 grep -Fq 'Publico no Plane?' "$codex_skills/issue/SKILL.md"
-grep -Fq 'scripts/plane.py publish' "$codex_skills/issue/SKILL.md"
-[[ -f "$codex_skills/issue/scripts/plane.py" ]]
+grep -Fq '`create_issue`' "$codex_skills/issue/SKILL.md" || { printf 'issue não publica pelo MCP\n' >&2; exit 1; }
+grep -Fq '`get_issue`' "$codex_skills/investigate/SKILL.md" || { printf 'investigate não lê pelo MCP\n' >&2; exit 1; }
+if grep -rnI 'plane\.py' "$codex_skills" "$claude_skills"; then
+  printf 'referência ao script antigo do Plane\n' >&2
+  exit 1
+fi
 
 # tests carrega a referência da linguagem e, por ela, só a do framework detectado: os links
 # precisam existir, e a regra de sinalizar estilo legado não pode sumir.
