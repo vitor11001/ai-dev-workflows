@@ -86,21 +86,37 @@ ensure_symlink() {
   report_change "link criado: $target_path"
 }
 
-# Remove links que apontam para uma skill deste repositório que deixou de existir (skill
+# Remove links que apontam para uma skill ou subagente deste repositório que deixou de existir (skill
 # renomeada, removida ou ausente na branch atual). Links de outra origem nunca são tocados.
-remove_stale_skill_links() {
+remove_stale_links() {
+  local links_dir="$1"
+  local source_dir="$2"
   local target_path
 
-  for target_path in "$TARGET_DIR"/*; do
+  for target_path in "$links_dir"/*; do
     if [[ ! -L "$target_path" || -e "$target_path" ]]; then
       continue
     fi
 
-    if [[ "$(readlink "$target_path")" == "$SKILLS_DIR/"* ]]; then
+    if [[ "$(readlink "$target_path")" == "$source_dir/"* ]]; then
       rm "$target_path"
       report_change "link quebrado removido: $target_path"
     fi
   done
+}
+
+# Subagentes existem só no Claude.
+link_claude_agents() {
+  local agents_source="$REPO_DIR/.claude/agents"
+  local agents_target="$USER_BASE/agents"
+  local agent_path
+
+  mkdir -p "$agents_target"
+  for agent_path in "$agents_source"/*.md; do
+    [[ -f "$agent_path" ]] || continue
+    ensure_symlink "$agent_path" "$agents_target/$(basename "$agent_path")" "agent-$(basename "$agent_path")"
+  done
+  remove_stale_links "$agents_target" "$agents_source"
 }
 
 ensure_user_instructions_include() {
@@ -137,12 +153,13 @@ for skill_path in "$SKILLS_DIR"/*; do
   ensure_symlink "$skill_path" "$target_path" "$skill_name"
 done
 
-remove_stale_skill_links
+remove_stale_links "$TARGET_DIR" "$SKILLS_DIR"
 
 ensure_symlink "$PROJECT_INSTRUCTIONS_SOURCE" "$PROJECT_INSTRUCTIONS_TARGET" "$INSTRUCTIONS_FILENAME"
 ensure_user_instructions_include
 
 if [[ "$TARGET" == "claude" ]]; then
+  link_claude_agents
   "$REPO_DIR/scripts/merge-claude-permissions.sh"
 fi
 

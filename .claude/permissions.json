@@ -1,6 +1,9 @@
 {
   "allow": [
     "Bash(codex exec:*)",
-    "Bash(codex review:*)"
+    "Bash(codex review:*)",
+    "mcp__plane__plane_context",
+    "mcp__plane__search_issues",
+    "mcp__plane__get_issue"
   ]
 }

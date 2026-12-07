@@ -55,6 +55,25 @@ chmod_skill_scripts() {
   done < <(find "$skill_dir/scripts" -type f -name '*.sh' -print)
 }
 
+# Subagentes existem só no Claude.
+install_claude_agents_copy() {
+  local agents_target="$USER_BASE/agents"
+  local agent_path
+  local target_path
+
+  mkdir -p "$agents_target"
+  for agent_path in "$REPO_DIR/.claude/agents"/*.md; do
+    [[ -f "$agent_path" ]] || continue
+    target_path="$agents_target/$(basename "$agent_path")"
+    if [[ -e "$target_path" || -L "$target_path" ]]; then
+      mkdir -p "$BACKUP_DIR"
+      cp -a "$target_path" "$BACKUP_DIR/agent-$(basename "$agent_path")"
+      rm -f "$target_path"
+    fi
+    cp "$agent_path" "$target_path"
+  done
+}
+
 ensure_user_instructions_include() {
   if [[ -f "$USER_INSTRUCTIONS_FILE" ]]; then
     if ! grep -Fqx "$INCLUDE_LINE" "$USER_INSTRUCTIONS_FILE"; then
@@ -110,6 +129,7 @@ install_project_instructions_copy
 ensure_user_instructions_include
 
 if [[ "$TARGET" == "claude" ]]; then
+  install_claude_agents_copy
   "$REPO_DIR/scripts/merge-claude-permissions.sh"
 fi
 

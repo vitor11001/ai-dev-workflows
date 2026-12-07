@@ -9,9 +9,19 @@ chmod_repo_scripts() {
   done < <(find "$REPO_DIR" -path "$REPO_DIR/.git" -prune -o -type f -name '*.sh' -print)
 }
 
+# Falha aqui (ex.: sem rede) não desfaz a instalação das skills.
+install_plane_mcp() {
+  local target="$1"
+
+  if ! "$REPO_DIR/scripts/install-plane-mcp.sh" "$target"; then
+    echo "MCP do Plane não foi instalado no $target; corrija o erro acima e rode scripts/install-plane-mcp.sh $target." >&2
+  fi
+}
+
 run_copy() {
   local target="$1"
   "$REPO_DIR/scripts/install-copy.sh" "$target"
+  install_plane_mcp "$target"
 }
 
 # Ativa os hooks de .githooks/, que mantêm os symlinks em dia após pull, checkout e rebase.
@@ -37,6 +47,7 @@ run_symlink() {
   local target="$1"
   "$REPO_DIR/scripts/install-symlink.sh" "$target"
   enable_git_hooks
+  install_plane_mcp "$target"
 }
 
 run_mode() {
