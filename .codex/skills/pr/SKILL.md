@@ -12,7 +12,7 @@ Descrever o resultado líquido da branch para o revisor, com o menor texto que p
 ## Procedimento
 
 0. **Confirmar a issue antes de qualquer outra coisa.**
-   - Deduzir o identificador pelo nome da branch (`<tipo>/<identificador>-<descrição>`, ex.: `feat/proj-123-...` → `PROJ-123`, convertendo para maiúsculas) ou pela pasta `tmp/tasks/<identificador>/`, cujo `0-sumario.md` diz se a task foi publicada no Plane.
+   - Deduzir o identificador pelo nome da branch (`<tipo>/<identificador>-<descrição>`, ex.: `feat/proj-123-...` → `PROJ-123`, convertendo para maiúsculas) ou pela `<pasta da task>` (`tasks.py dir <identificador>` da `investigate` (ver "Onde fica" nela)), cujo `0-sumario.md` diz se a task foi publicada no Plane.
    - Perguntar ao usuário, logo no início, se o ID do Plane está correto, mostrando de onde ele veio (ex.: "A branch indica a issue PROJ-123. Confirma que é essa no Plane?").
    - Todo PR precisa de issue no Plane. Se o identificador for local (`LOCAL-<slug>`), o sumário disser `Plane: não publicado` ou não for possível deduzir o ID, perguntar se a issue já existe e qual é o ID. Se não existir, parar: orientar a criar a issue pela `issue` e a renomear a pasta e a branch para o ID (seção "Branch" da `investigate`).
    - Só seguir depois da confirmação. Se o usuário corrigir o ID, usar o corrigido em todo o texto.
@@ -24,12 +24,12 @@ Descrever o resultado líquido da branch para o revisor, com o menor texto que p
    1. **Diff final:** define o comportamento que efetivamente ficou na branch.
    2. **Testes, contratos e migrations:** confirmam comportamento observável, compatibilidade e transições de dados.
    3. **Commits:** explicam motivação, decisões e breaking changes, sem substituir o diff final.
-   4. **Plano da task:** se existir `tmp/tasks/<identificador>/`, ler `*-plano-implementacao.md` para saber o objetivo, o efeito no contrato e o que ficou fora de escopo. O plano dá contexto, mas não substitui o diff: não descrever como feito algo que o diff não mostra.
+   4. **Plano da task:** se existir a `<pasta da task>`, ler `*-plano-implementacao.md` para saber o objetivo, o efeito no contrato e o que ficou fora de escopo. O plano dá contexto, mas não substitui o diff: não descrever como feito algo que o diff não mostra.
    5. **Nome da branch:** serve apenas como pista auxiliar.
 4. Identificar uma mudança principal e agrupar alterações de suporte sob esse resultado. Tratar arquivos gerados, serializers, schemas e testes relacionados como uma única mudança de contrato ou comportamento quando fizerem parte do mesmo efeito.
 5. Escrever o título e a descrição no formato abaixo.
 6. Por padrão, criar ou atualizar o arquivo do corpo:
-   - com pasta da task: `tmp/tasks/<identificador>/<próximo número>-pr-body.md`, continuando a numeração da pasta (reaproveitar o arquivo se já existir), e registre uma linha no `0-sumario.md` com a data de `date '+%Y-%m-%d %H:%M %Z'` (Status `em review` quando o PR for aberto);
+   - com pasta da task: `<pasta da task>/<próximo número>-pr-body.md`, continuando a numeração da pasta (reaproveitar o arquivo se já existir), e registre uma linha no `0-sumario.md` com a data de `date '+%Y-%m-%d %H:%M %Z'` (Status `em review` quando o PR for aberto);
    - sem pasta da task: `tmp/<AAAAMMDD-HHMM>-pr-body-<branch>.md` ("Trabalho avulso" da `investigate`), com a branch sem `/`.
    - Se o usuário pedir apenas para visualizar, responder na conversa e não criar arquivo.
 7. Ignorar templates de PR. Não fazer commit nem publicar no GitHub sem pedido explícito.

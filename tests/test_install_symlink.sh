@@ -4,6 +4,7 @@ set -euo pipefail
 repo_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 fake_home="$(mktemp -d)"
 trap 'rm -rf "$fake_home"' EXIT
+unset SECOND_BRAIN_DIR
 
 run_install() {
   HOME="$fake_home" "$repo_dir/scripts/install-symlink.sh" claude "$@"
@@ -73,6 +74,15 @@ grep -Fq 'link quebrado removido' <<<"$output" || fail "remoção não foi repor
 # do Codex, ~/.codex/skills não é criado.
 HOME="$fake_home" "$repo_dir/scripts/sync-skill-links.sh"
 [[ ! -e "$fake_home/.codex/skills" ]] || fail "sync instalou ferramenta que não estava instalada"
+
+# Sem SECOND_BRAIN_DIR o sync dos hooks só avisa, uma vez, e não falha; com ela, libera o
+# second-brain na ferramenta instalada.
+output="$(HOME="$fake_home" "$repo_dir/scripts/sync-skill-links.sh" 2>&1)" || fail "sync falhou sem SECOND_BRAIN_DIR"
+[[ "$(grep -c 'SECOND_BRAIN_DIR ausente' <<<"$output")" == 1 ]] || fail "sync não avisou uma vez: $output"
+mkdir -p "$fake_home/second-brain"
+HOME="$fake_home" SECOND_BRAIN_DIR="$fake_home/second-brain" "$repo_dir/scripts/sync-skill-links.sh" >/dev/null
+python3 -I -c 'import json,sys; assert sys.argv[2] in json.load(open(sys.argv[1]))["permissions"]["additionalDirectories"]' \
+  "$settings_file" "$fake_home/second-brain" || fail "sync não liberou o second-brain"
 
 # post-checkout ignora checkout de arquivo (flag 0).
 rm "$skills_dir/onboarding"

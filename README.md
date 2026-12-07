@@ -20,7 +20,7 @@ O repositório mantém dois conjuntos paralelos de skills com o mesmo conteúdo,
 - `.codex/skills/onboarding`: mapeia e resume um projeto rapidamente.
 - `.codex/skills/standards`: define, consulta e audita o padrão de código, com uma base por linguagem e um perfil por arquitetura (`django-drf`, `fastapi-sqlmodel`, `tauri-nextjs`, `tauri-vite`). Também é a fonte única da linguagem do projeto. A implementação, o plano, os testes e a review leem o perfil (ver "Padrão de código").
 - `.codex/skills/task`: ponto de entrada do fluxo; lê o sumário da task, mostra a etapa atual e roda a próxima skill.
-- `.codex/skills/investigate`: investiga uma demanda (bug, hotfix, feature, melhoria ou débito) e registra o estado atual do código e o sumário da task em `tmp/tasks/<ID>/`.
+- `.codex/skills/investigate`: investiga uma demanda (bug, hotfix, feature, melhoria ou débito) e registra o estado atual do código e o sumário na pasta da task.
 - `.codex/skills/issue`: redige a issue da task a partir da investigação e publica no Plane quando confirmado (pelo MCP do Plane).
 - `.codex/skills/planning`: planeja a implementação da task: mapa de impacto, testes e andamento, com uma branch e um PR por task.
 
@@ -47,6 +47,8 @@ python3 --version
 
 ## Instalação
 
+Antes, defina `SECOND_BRAIN_DIR`, onde as skills guardam as tasks (ver "Diretório das tasks"). Sem ela, o instalador para antes de instalar qualquer coisa e explica o que fazer.
+
 ```bash
 ./install.sh
 ```
@@ -68,6 +70,8 @@ Também é possível executar diretamente com flags:
 ./install.sh --symlink-all
 ```
 
+Para instalar sem o second-brain, acrescente `--skip-second-brain` (ex.: `./install.sh --symlink-all --skip-second-brain`). As skills de task vão avisar que a pasta das tasks não está configurada.
+
 ### Destinos por ferramenta
 
 | Ferramenta | Skills instaladas em       | Instruções globais          | Arquivo do usuário          |
@@ -84,7 +88,8 @@ Durante a instalação (em ambos os modos e para ambas as ferramentas):
 - o arquivo de instruções (`AGENTS.md` para Codex, `CLAUDE.md` para Claude) é instalado em `~/.<codex|claude>/ai-dev-workflows/`;
 - o instalador preserva o conteúdo existente em `~/.<codex|claude>/<AGENTS|CLAUDE>.md` e adiciona apenas uma diretiva `@.../ai-dev-workflows/<AGENTS|CLAUDE>.md` quando ela ainda não existir;
 - se o arquivo de usuário já existir e precisar ser alterado, um backup `*.bak.<timestamp>` é criado antes;
-- no Claude, as regras de `.claude/permissions.json` são acrescentadas ao `permissions.allow` de `~/.claude/settings.json` (`scripts/merge-claude-permissions.sh`). O merge só adiciona: outras chaves e regras do usuário são preservadas, há backup `settings.json.bak.<timestamp>` antes de alterar, e regras retiradas do repositório precisam ser removidas à mão.
+- no Claude, as regras de `.claude/permissions.json` são acrescentadas ao `permissions.allow` de `~/.claude/settings.json` (`scripts/merge-claude-permissions.sh`). O merge só adiciona: outras chaves e regras do usuário são preservadas, há backup `settings.json.bak.<timestamp>` antes de alterar, e regras retiradas do repositório precisam ser removidas à mão;
+- o second-brain é liberado na ferramenta (`scripts/configure-second-brain.sh`): no Claude, em `permissions.additionalDirectories` do `~/.claude/settings.json`; no Codex, em `writable_roots` da seção `[sandbox_workspace_write]` do `~/.codex/config.toml`. Também só adiciona, com backup, preservando comentários e outras chaves; o diretório antigo do `tasks.env` é avisado e precisa ser removido à mão.
 
 No modo **symlink**, as skills e o arquivo de instruções do projeto apontam para os arquivos deste repositório. Depois da primeira instalação, um `git pull` no repositório já atualiza o conteúdo usado pela ferramenta.
 
@@ -96,7 +101,7 @@ O modo symlink também remove links que apontam para uma skill deste repositóri
 | `post-checkout` | na troca de branch (não no checkout de arquivo) |
 | `post-rewrite` | depois de `git rebase` ou `git pull --rebase` |
 
-Assim, uma skill nova ganha link, uma skill removida perde o link, uma permissão nova de `.claude/permissions.json` entra no `settings.json`, e as skills acompanham a branch atual. Os hooks só agem na ferramenta já instalada por symlink; instalação por cópia não é alterada. Só são impressas mudanças efetivas (`[claude] link criado: ...`).
+Assim, uma skill nova ganha link, uma skill removida perde o link, uma permissão nova de `.claude/permissions.json` entra no `settings.json`, e as skills acompanham a branch atual. Os hooks só agem na ferramenta já instalada por symlink; instalação por cópia não é alterada. Só são impressas mudanças efetivas (`[claude] link criado: ...`). Os hooks também liberam o second-brain; sem `SECOND_BRAIN_DIR`, apenas avisam, sem fazer o git falhar.
 
 Não há hook de commit: uma skill criada num commit só ganha link na próxima troca de branch, merge ou rebase. Para criar o link na hora, rode `./scripts/sync-skill-links.sh`.
 
@@ -123,7 +128,7 @@ As skills são acionadas pelo agente quando o pedido corresponder ao objetivo de
 
 ## Fluxo de uma task
 
-Cada demanda (bug, hotfix, feature, melhoria ou débito) mora em `tmp/tasks/<ID>/` no repositório em que será resolvida, com `<ID>` igual ao ID do Plane ou `LOCAL-<slug>` enquanto não houver issue. Cada task vira uma branch (`feat/proj-123-<descrição>`, no padrão [Conventional Branch](https://conventionalbranch.org/)) e um PR:
+Cada demanda (bug, hotfix, feature, melhoria ou débito) mora em `$SECOND_BRAIN_DIR/tasks/<repositório>/<ID>/` (ver "Diretório das tasks"), com `<ID>` igual ao ID do Plane ou `LOCAL-<slug>` enquanto não houver issue. Cada task vira uma branch (`feat/proj-123-<descrição>`, no padrão [Conventional Branch](https://conventionalbranch.org/)) e um PR:
 
 ```
 investigate ─► issue ─► planning ─► implement ─► simplify ─► code-review ─► pr
@@ -182,6 +187,35 @@ A skill descobre o perfil nesta ordem:
 - **Linguagem nova** (ex.: Rust, Go): criar `references/languages/<linguagem>.md` com o mesmo nome nas três skills (`standards` para o padrão de código, `implement` para ferramentas e comandos, `tests` para o padrão de testes) e trocar "sem referência ainda" na tabela "Linguagem do projeto" da `standards`. O teste do espelho falha se faltar uma das três.
 - **Perfil novo** (ex.: `rust-axum`): partir de `standards/references/architectures/_template.md`, de preferência pelo modo definir da `standards`, e acrescentar a linha na tabela de perfis do `SKILL.md`.
 
+### Diretório das tasks
+
+As tasks ficam fora dos repositórios, no **second-brain**: um repositório git próprio (privado) com as tasks e outras anotações, apontado pela variável de ambiente `SECOND_BRAIN_DIR`. Assim todas as worktrees e computadores veem os mesmos arquivos, e nada se perde ao remover uma worktree:
+
+```
+$SECOND_BRAIN_DIR/
+└── tasks/
+    └── <repositório>/
+        └── PROJ-123/
+            └── 0-sumario.md
+```
+
+O nome do repositório é o da pasta do checkout principal: clones com o mesmo nome compartilham as tasks.
+
+Para configurar em uma máquina:
+
+1. Defina `SECOND_BRAIN_DIR` com o caminho absoluto do second-brain. O `install.sh` do second-brain faz isso no `~/.zshenv` (zsh) ou no `~/.bashrc` (bash). Sem ele, acrescente à mão:
+
+   ```bash
+   export SECOND_BRAIN_DIR="$HOME/caminho/para/second-brain"
+   ```
+
+2. Abra um terminal novo e rode o `./install.sh` deste repositório. Ele libera o second-brain no Claude Code e no Codex, que só acessam fora do projeto os diretórios autorizados.
+3. Abra sessões novas do Claude e do Codex, pelo terminal (apps abertos pelo menu gráfico podem não enxergar a variável).
+
+Para mudar o second-brain de lugar, rode de novo o `install.sh` dele e o deste repositório.
+
+**Vindo do `tasks.env`:** as versões anteriores guardavam o diretório em `~/.config/ai-dev-workflows/tasks.env` (`TASKS_DIR`). Ele não é mais lido; o instalador avisa enquanto ele existir. Mova as tasks antigas para `$SECOND_BRAIN_DIR/tasks/`, apague o arquivo e remova o diretório antigo do `settings.json` e do `config.toml`.
+
 ### Configuração do Plane
 
 Para publicar e buscar issues, crie `~/.config/ai-dev-workflows/plane.env` (com `chmod 600`):
@@ -220,5 +254,7 @@ for t in tests/*.sh; do bash "$t"; done
 | `test_plane_mcp.sh` | o MCP do Plane, contra um servidor falso (na primeira vez, mostra como instalar o `pytest`) |
 | `test_install_plane_mcp.sh` | registro do MCP e instalação do subagente, sem rede |
 | `test_install_symlink.sh` | instalação por symlink e sincronização pelos hooks |
+| `test_tasks_script.sh` | o `tasks.py` da `investigate`: pasta da task a partir de `SECOND_BRAIN_DIR`, igual em todas as worktrees |
+| `test_configure_second_brain.sh` | liberação do second-brain no `settings.json` e no `config.toml`, e a parada do `install.sh` sem a variável |
 
 Os testes usam repositórios descartáveis e nunca acessam o remoto nem o Plane reais.
