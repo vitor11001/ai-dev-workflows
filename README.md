@@ -20,7 +20,7 @@ O repositório mantém dois conjuntos paralelos de skills com o mesmo conteúdo,
 - `.codex/skills/onboarding`: mapeia e resume um projeto rapidamente.
 - `.codex/skills/standards`: define, consulta e audita o padrão de código, com uma base por linguagem e um perfil por arquitetura (`django-drf`, `fastapi-sqlmodel`, `tauri-nextjs`). Também é a fonte única da linguagem do projeto. A implementação, o plano, os testes e a review leem o perfil (ver "Padrão de código").
 - `.codex/skills/task`: ponto de entrada do fluxo; lê o sumário da task, mostra a etapa atual e roda a próxima skill.
-- `.codex/skills/investigate`: investiga uma demanda (bug, hotfix, feature, melhoria ou débito) e registra o estado atual do código e o sumário da task em `tmp/tasks/<ID>/`.
+- `.codex/skills/investigate`: investiga uma demanda (bug, hotfix, feature, melhoria ou débito) e registra o estado atual do código e o sumário na pasta da task.
 - `.codex/skills/issue`: redige a issue da task a partir da investigação e publica no Plane quando confirmado (script `scripts/plane.py`).
 - `.codex/skills/planning`: planeja a implementação da task: mapa de impacto, testes e andamento, com uma branch e um PR por task.
 
@@ -109,7 +109,7 @@ As skills são acionadas pelo agente quando o pedido corresponder ao objetivo de
 
 ## Fluxo de uma task
 
-Cada demanda (bug, hotfix, feature, melhoria ou débito) mora em `tmp/tasks/<ID>/` no repositório em que será resolvida, com `<ID>` igual ao ID do Plane ou `LOCAL-<slug>` enquanto não houver issue. Cada task vira uma branch (`feat/proj-123-<descrição>`, no padrão [Conventional Branch](https://conventionalbranch.org/)) e um PR:
+Cada demanda (bug, hotfix, feature, melhoria ou débito) mora em `<diretório das tasks>/<repositório>/<ID>/` (ver "Diretório das tasks"), com `<ID>` igual ao ID do Plane ou `LOCAL-<slug>` enquanto não houver issue. Cada task vira uma branch (`feat/proj-123-<descrição>`, no padrão [Conventional Branch](https://conventionalbranch.org/)) e um PR:
 
 ```
 investigate ─► issue ─► planning ─► implement ─► simplify ─► code-review ─► pr
@@ -167,6 +167,29 @@ A skill descobre o perfil nesta ordem:
 
 - **Linguagem nova** (ex.: Rust, Go): criar `references/languages/<linguagem>.md` com o mesmo nome nas três skills (`standards` para o padrão de código, `implement` para ferramentas e comandos, `tests` para o padrão de testes) e trocar "sem referência ainda" na tabela "Linguagem do projeto" da `standards`. O teste do espelho falha se faltar uma das três.
 - **Perfil novo** (ex.: `rust-axum`): partir de `standards/references/architectures/_template.md`, de preferência pelo modo definir da `standards`, e acrescentar a linha na tabela de perfis do `SKILL.md`.
+
+### Diretório das tasks
+
+As tasks ficam fora dos repositórios, para que todas as worktrees vejam os mesmos arquivos e nada se perca ao remover uma delas:
+
+```
+<diretório das tasks>/
+└── <repositório>/
+    └── PROJ-123/
+        └── 0-sumario.md
+```
+
+Na primeira vez, a skill pergunta o diretório e salva a resposta em `~/.config/ai-dev-workflows/tasks.env` (`TASKS_DIR=<caminho absoluto>`), que vale para todos os repositórios, no Claude e no Codex. Para trocar, peça à skill ou edite o arquivo. O nome do repositório é o da pasta do checkout principal: clones com o mesmo nome compartilham as tasks.
+
+Como o diretório fica fora do projeto, libere o acesso uma vez em cada ferramenta:
+
+- **Claude Code** (`~/.claude/settings.json`): `"permissions": {"additionalDirectories": ["<diretório das tasks>"]}`
+- **Codex** (`~/.codex/config.toml`):
+
+  ```toml
+  [sandbox_workspace_write]
+  writable_roots = ["<diretório das tasks>"]
+  ```
 
 ### Configuração do Plane
 

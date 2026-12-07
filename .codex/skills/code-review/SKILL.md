@@ -21,8 +21,9 @@ necessário não vira achado da branch, mas também não é descartado.
    base no remoto antes (`git fetch`) e ler a defasagem, a simulação de merge e os PRs
    abertos nos mesmos arquivos que o script imprime: gate verde em branch atrasada vale
    para a base antiga, não para o resultado do merge.
-3. Ler a issue que o PR resolve: texto original (`tmp/tasks/<ID>/*-issue-original.md`,
-   ou `tmp/plans/<ID>/` em pasta antiga, quando existir), corpo do PR ou issue vinculada. Extrair os critérios de aceite, as
+3. Ler a issue que o PR resolve: texto original (`<pasta da task>/*-issue-original.md`,
+   quando existir; o caminho vem de `tasks.py dir <ID>` da `investigate`, ver "Onde fica"
+   nela, e review avulsa não precisa configurar o diretório), corpo do PR ou issue vinculada. Extrair os critérios de aceite, as
    restrições escritas na letra ("passar pelo caminho X", "não montar o texto à mão") e os
    exemplos concretos de valor ruim. Conferir cada um contra o diff final; exemplo citado
    pela issue vira entrada das sondas e testes.
@@ -73,7 +74,7 @@ necessário não vira achado da branch, mas também não é descartado.
     agrupar), nome e coesão das unidades criadas são a entrega, não cosmética: seguir
     "Reorganização de código" em [references/review-surfaces.md](references/review-surfaces.md).
 16. Gravar a revisão entregue ao usuário. Com pasta da task, em
-    `tmp/tasks/<ID>/<próximo número>-code-review.md`, e registre uma linha no
+    `<pasta da task>/<próximo número>-code-review.md`, e registre uma linha no
     `0-sumario.md` com a data de `date '+%Y-%m-%d %H:%M %Z'`; sem pasta, em
     `tmp/<AAAAMMDD-HHMM>-code-review-<slug>.md` na raiz revisada ("Trabalho avulso" da
     `investigate`). Com pasta, atualizar o

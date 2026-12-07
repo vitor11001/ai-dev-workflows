@@ -1,4 +1,4 @@
 interface:
   display_name: "Task"
   short_description: "Mostra a etapa da task e roda a próxima skill"
-  default_prompt: "Use $task para ler o sumário desta task em tmp/tasks/<ID>/, mostrar em que etapa ela está e seguir com a próxima skill do fluxo."
+  default_prompt: "Use $task para ler o sumário desta task na pasta da task, mostrar em que etapa ela está e seguir com a próxima skill do fluxo."

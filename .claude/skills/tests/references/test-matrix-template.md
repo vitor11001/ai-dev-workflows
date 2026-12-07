@@ -1,6 +1,6 @@
 # Modelo de matriz de testes
 
-Matriz de cenários a montar **antes** de implementar um recorte com mais de um punhado de testes ou qualquer redesenho de legado. Ela fixa o que cada teste prova, em que modalidade e arquivo, e o que acontece com o legado. Remova as seções que não se aplicarem (sem legado, sem achados, sem E2E). Com pasta da task, grave como `tmp/tasks/<ID>/N-matriz-testes.md`, continuando a numeração (reaproveite o arquivo se já existir), e registre uma linha no `0-sumario.md` com a data de `date '+%Y-%m-%d %H:%M %Z'`. Sem pasta da task, entregue na resposta.
+Matriz de cenários a montar **antes** de implementar um recorte com mais de um punhado de testes ou qualquer redesenho de legado. Ela fixa o que cada teste prova, em que modalidade e arquivo, e o que acontece com o legado. Remova as seções que não se aplicarem (sem legado, sem achados, sem E2E). Com pasta da task, grave como `<pasta da task>/N-matriz-testes.md` (caminho em "Onde fica" da `investigate`), continuando a numeração (reaproveite o arquivo se já existir), e registre uma linha no `0-sumario.md` com a data de `date '+%Y-%m-%d %H:%M %Z'`. Sem pasta da task, entregue na resposta.
 
 ```markdown
 # <ID> — <bloco>: matriz de <responsabilidade>
