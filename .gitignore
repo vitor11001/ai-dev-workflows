@@ -3,6 +3,7 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .venv/
+*.egg-info/
 
 # Artefatos locais das skills: relatórios, PR bodies e pastas de task
 tmp/
