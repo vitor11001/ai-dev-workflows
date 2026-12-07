@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "plane-mcp"
+version = "0.1.0"
+description = "Servidor MCP local para consultar e alterar issues do Plane."
+requires-python = ">=3.12"
+dependencies = ["mcp==2.3.0"]
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0"]
+
+[tool.setuptools]
+packages = ["plane_mcp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]

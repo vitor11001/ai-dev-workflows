@@ -88,33 +88,26 @@ Sempre perguntar antes de publicar. A issue no Plane é obrigatória antes de ab
 
 **Não publicar:** manter o texto em `N-issue-original.md`, registrar `issue redigida, não publicada` no sumário e deixar Plane como `não publicado`. A task continua `LOCAL-<slug>`; avisar o usuário que o PR fica bloqueado até a issue existir no Plane.
 
-**Publicar:** usar o script desta skill, resolvendo o caminho a partir do diretório deste `SKILL.md`:
+**Publicar:** usar as ferramentas do MCP `plane`:
 
-```bash
-python3 -I scripts/plane.py check                      # valida a configuração e lista os projetos
-python3 -I scripts/plane.py publish <pasta>/N-issue-original.md --project <IDENT> --name "<título>"
-python3 -I scripts/plane.py update <ID> <pasta>/N-issue-original.md [--name "<título>"]
-python3 -I scripts/plane.py get <ID>
-```
+| Ferramenta | Uso |
+|---|---|
+| `plane_context` | listar os projetos e os nomes de status, labels e membros |
+| `create_issue` | publicar, com `description_file` igual ao caminho absoluto de `N-issue-original.md` |
+| `update_issue` | alterar uma issue já publicada |
+| `get_issue` | reler a issue |
 
-1. Perguntar o projeto (identificador, ex.: `PROJ`) quando não for conhecido pelo sumário ou pelo usuário; `check` lista os disponíveis.
-2. Rodar `publish`. O script converte o Markdown para o HTML do editor do Plane (checklist vira `taskList`), cria a issue, relê o que foi gravado e confere os checkboxes.
-3. Com a saída `Publicada: PROJ-123`, renomear a pasta de `LOCAL-<slug>` para `PROJ-123`, renomear a branch da task, se já existir (seção "Branch" da `investigate`), registrar `Identificador anterior` no cabeçalho e a linha `publicada como PROJ-123 (<link>)` no sumário.
-4. Se a saída disser `Checklist: não conferido`, informar ao usuário que a issue foi criada, mas os checkboxes não puderam ser conferidos pela API. Nunca afirmar sucesso que o script não confirmou.
-5. Em erro (configuração ausente, HTTP 401, limite de 60 requisições/minuto), mostrar a mensagem do script e manter a issue só na pasta.
+1. Perguntar o projeto (identificador, ex.: `PROJ`) quando não for conhecido pelo sumário ou pelo usuário; `plane_context` lista os disponíveis.
+2. Chamar `create_issue`. O servidor converte o Markdown para o HTML do editor do Plane, cria a issue, relê o que foi gravado e confere os checkboxes.
+3. Com a resposta `Criada: PROJ-123`, renomear a pasta de `LOCAL-<slug>` para `PROJ-123`, renomear a branch da task, se já existir (seção "Branch" da `investigate`), registrar `Identificador anterior` no cabeçalho e a linha `publicada como PROJ-123 (<link>)` no sumário.
+4. Se a resposta disser `Checklist: não conferida`, informar ao usuário que a issue foi criada, mas os checkboxes não foram confirmados. Não criar de novo e nunca afirmar sucesso que a ferramenta não confirmou.
+5. Em erro, mostrar a mensagem da ferramenta e manter a issue só na pasta. Se ela disser que a alteração pode ter sido gravada, conferir com `search_issues` (`refresh=true`) antes de repetir.
 
-Para alterar uma issue já publicada, editar `N-issue-original.md` e rodar `update`; registrar `issue atualizada no Plane` no sumário.
+Para alterar uma issue já publicada, editar `N-issue-original.md`, confirmar com o usuário e chamar `update_issue`; registrar `issue atualizada no Plane` no sumário. Se ela recusar por conteúdo que seria apagado, mostrar a lista e só usar `replace_unsupported=true` com autorização.
 
-### Configuração do Plane
+### MCP indisponível
 
-O script lê `~/.config/ai-dev-workflows/plane.env`, criado pelo usuário uma única vez:
-
-```bash
-PLANE_WORKSPACE=<slug-do-workspace>
-PLANE_API_TOKEN_FILE=<caminho do arquivo com o token>
-```
-
-Se a configuração não existir, mostrar este modelo e pedir ao usuário para criar o arquivo com `chmod 600`. Nunca pedir o token no chat, nunca ler ou imprimir o conteúdo do arquivo do token e nunca passar o token em argumento de comando.
+Sem as ferramentas do `plane` na sessão, manter a issue na pasta e orientar o usuário a rodar o `install.sh` do `ai-dev-workflows` e abrir uma sessão nova. Se faltar a configuração, a própria ferramenta mostra o modelo do arquivo. Nunca pedir o token no chat, nunca ler ou imprimir o arquivo do token e nunca chamar a API por fora.
 
 ## Entrega
 
@@ -122,8 +115,8 @@ Se a configuração não existir, mostrar este modelo e pedir ao usuário para c
 |---|---|
 | Título | `<título>` |
 | Arquivo | `tmp/tasks/<ID>/N-issue-original.md` |
-| Plane | `publicado como PROJ-123 (<link>)`, `não publicado` ou o erro do script |
-| Checklist | conferido pelo script, ou o motivo de não ter sido |
+| Plane | `publicado como PROJ-123 (<link>)`, `não publicado` ou o erro da ferramenta |
+| Checklist | conferido pela ferramenta, ou o motivo de não ter sido |
 | Desdobramentos | tasks sugeridas fora do recorte, uma por linha |
 
 Antes da tabela, mostrar título e corpo completos da issue. Terminar com a linha `**Próximo passo:**` da skill `task` (seção "Linha de próximo passo").

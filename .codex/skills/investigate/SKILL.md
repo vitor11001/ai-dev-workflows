@@ -152,7 +152,7 @@ Toda investigação de tamanho médio ou maior (mais de um módulo, regra repeti
 
 Quando a demanda já for uma issue no Plane:
 
-1. Copiar a issue para `N-issue-original.md`. Com a configuração do Plane disponível, usar o script da skill `issue` (`scripts/plane.py get <ID>`, resolvido a partir do diretório daquela skill); sem ela, pedir ao usuário para colar o texto.
+1. Copiar a issue para `N-issue-original.md`. Usar a ferramenta `get_issue` do MCP `plane`; sem ela na sessão, pedir ao usuário para colar o texto.
 2. Montar a tabela `Premissa da issue | Estado atual | Onde (arquivo:linha)` para cada afirmação da issue que dependa do código.
 3. Concluir explicitamente: a issue continua válida, está parcialmente resolvida ou está obsoleta.
 4. Registrar problemas encontrados que a issue não menciona, separando o que cabe nela do que vira outra task.

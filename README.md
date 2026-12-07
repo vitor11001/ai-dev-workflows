@@ -21,7 +21,7 @@ O repositório mantém dois conjuntos paralelos de skills com o mesmo conteúdo,
 - `.codex/skills/standards`: define, consulta e audita o padrão de código, com uma base por linguagem e um perfil por arquitetura (`django-drf`, `fastapi-sqlmodel`, `tauri-nextjs`). Também é a fonte única da linguagem do projeto. A implementação, o plano, os testes e a review leem o perfil (ver "Padrão de código").
 - `.codex/skills/task`: ponto de entrada do fluxo; lê o sumário da task, mostra a etapa atual e roda a próxima skill.
 - `.codex/skills/investigate`: investiga uma demanda (bug, hotfix, feature, melhoria ou débito) e registra o estado atual do código e o sumário da task em `tmp/tasks/<ID>/`.
-- `.codex/skills/issue`: redige a issue da task a partir da investigação e publica no Plane quando confirmado (script `scripts/plane.py`).
+- `.codex/skills/issue`: redige a issue da task a partir da investigação e publica no Plane quando confirmado (pelo MCP do Plane).
 - `.codex/skills/planning`: planeja a implementação da task: mapa de impacto, testes e andamento, com uma branch e um PR por task.
 
 ### `.claude/`
@@ -177,7 +177,20 @@ PLANE_WORKSPACE=<slug-do-workspace>
 PLANE_API_TOKEN_FILE=<caminho do arquivo com o token>
 ```
 
-O script `issue/scripts/plane.py` lê o token desse arquivo e o envia só no header da API (Plane Cloud). `python3 -I .claude/skills/issue/scripts/plane.py check` valida a configuração e lista os projetos.
+Em Plane hospedado pela empresa, acrescente `PLANE_API_URL` e `PLANE_APP_URL` com o endereço dele. O token é lido desse arquivo e enviado só no header da API.
+
+### MCP do Plane
+
+`mcp-servers/plane` é um servidor MCP local, usado pelas skills e disponível em qualquer repositório. O `install.sh` cria o ambiente Python dele e o registra no Claude e no Codex; depois, abra uma sessão nova. Se mover este repositório de pasta ou se as dependências mudarem, rode o `install.sh` de novo: os git hooks não instalam pacotes.
+
+| Ferramenta | O que faz |
+|---|---|
+| `plane_context` | lista projetos e, de cada um, status, labels e membros |
+| `search_issues` | busca por texto, projeto, status ou responsável; cache de 5 minutos |
+| `get_issue` | lê uma issue em Markdown, com comentários se pedidos |
+| `create_issue`, `update_issue`, `add_comment` | alteram o Plane, sempre com confirmação |
+
+No Claude, as três de leitura são liberadas e o subagente `plane` (`.claude/agents/plane.md`, Haiku, só leitura) faz buscas e resumos de várias issues. Não há exclusão.
 
 ## Testes do repositório
 
@@ -190,7 +203,8 @@ for t in tests/*.sh; do bash "$t"; done
 | `test_skill_mirrors.sh` | `.claude/skills` e `.codex/skills` iguais (exceto `agents/` e a `delegate`), seções obrigatórias das skills, perfis completos, cada linguagem com referência nas três skills |
 | `test_code_review_skill.sh` e `test_review_context.sh` | regras da `code-review` e o script de contexto dela |
 | `test_commit_context.sh` | o script de contexto da `commit` (diff, stage, arquivos novos, corte de diff grande) |
-| `test_plane_script.sh` | o `plane.py` da `issue`, contra um servidor falso |
+| `test_plane_mcp.sh` | o MCP do Plane, contra um servidor falso (na primeira vez, mostra como instalar o `pytest`) |
+| `test_install_plane_mcp.sh` | registro do MCP e instalação do subagente, sem rede |
 | `test_install_symlink.sh` | instalação por symlink e sincronização pelos hooks |
 
 Os testes usam repositórios descartáveis e nunca acessam o remoto nem o Plane reais.
