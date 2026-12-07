@@ -12,6 +12,7 @@ import pytest
 
 from plane_mcp.client import PlaneClient
 from plane_mcp.config import load_config
+from plane_mcp.resolver import Resolver
 
 FAKE_SERVER_PATH = Path(__file__).resolve().parents[3] / "tests/fixtures/plane_fake_server.py"
 
@@ -94,3 +95,34 @@ def config_file(plane: FakeServer, tmp_path: Path, monkeypatch: pytest.MonkeyPat
 def client(config_file: Path) -> PlaneClient:
     """Cliente ligado ao servidor falso."""
     return PlaneClient(load_config(), timeout=2)
+
+
+class FakeClock:
+    """Relógio controlado pelo teste."""
+
+    def __init__(self) -> None:
+        self.now = 0.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
+@pytest.fixture
+def clock() -> FakeClock:
+    """Relógio falso para testar a validade dos caches."""
+    return FakeClock()
+
+
+@pytest.fixture
+def resolver(client: PlaneClient, clock: FakeClock) -> Resolver:
+    """Resolver ligado ao servidor falso."""
+    return Resolver(client, clock)
+
+
+@pytest.fixture
+def second_project(plane: FakeServer) -> dict:
+    """Segundo projeto, com um status que o primeiro não tem."""
+    project = {"id": "outro-uuid", "identifier": "OUTRO", "name": "Outro projeto"}
+    plane.data.projects.append(project)
+    plane.data.states["outro-uuid"] = [{"id": "st-qa", "name": "Em QA", "group": "started"}]
+    return project
