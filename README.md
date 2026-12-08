@@ -31,6 +31,20 @@ O repositório mantém dois conjuntos paralelos de skills com o mesmo conteúdo,
 - `.claude/skills/delegate`: exclusiva do Claude. Delega trabalho pesado ao Codex CLI (`codex exec`) em background, com o Codex usando as mesmas skills (`implement`, `tests`, `standards`) e devolvendo um relatório JSON (`report-schema.json`); o Claude confere escopo e testes e revisa. Também pede ao Codex uma segunda opinião de review.
 - `.claude/permissions.json`: regras de `permissions.allow` que as skills precisam (ex.: `Bash(codex exec:*)`), aplicadas no `~/.claude/settings.json` pelo instalador.
 
+## Requisitos
+
+- Claude Code e/ou Codex.
+- Python 3.12 ou superior como `python3`, para o MCP do Plane. O `python3` que vem com o macOS pode ser mais antigo; sem a versão certa, as skills são instaladas, mas o MCP não.
+
+Para instalar o Python com o [mise](https://mise.jdx.dev/):
+
+```bash
+echo 'eval "$(mise activate zsh)"' >> ~/.zshrc   # só se o mise ainda não estiver ativado
+mise use -g python@3.13
+exec zsh
+python3 --version
+```
+
 ## Instalação
 
 ```bash

@@ -21,7 +21,7 @@ fail() {
   exit 1
 }
 
-# python3 falso: só intercepta a criação do ambiente; o python do ambiente registra o pip.
+# python3 falso: só intercepta a criação do ambiente e a checagem de versão; o python do ambiente registra o pip.
 cat > "$bin/python3" <<SH
 #!/usr/bin/env bash
 if [[ "\$1 \$2" == "-m venv" ]]; then
@@ -31,6 +31,7 @@ if [[ "\$1 \$2" == "-m venv" ]]; then
   chmod +x "\$target/bin/python"
   exit 0
 fi
+if [[ "\$1" == -c ]]; then [[ -z "\${OLD_PYTHON:-}" ]]; exit; fi
 exec "$real_python" "\$@"
 SH
 for cli in claude codex; do
@@ -66,6 +67,17 @@ done
 : > "$log"
 install scripts/install-plane-mcp.sh codex >/dev/null
 grep -Fqx "codex mcp add plane -- $venv_python -m plane_mcp" "$log" || fail "registro no Codex incorreto"
+
+# Ambiente de um Python antigo é recriado; sem Python 3.12+, avisa e não registra.
+printf '#!/usr/bin/env bash\nexit 1\n' > "$venv_python"
+: > "$log"
+if OLD_PYTHON=1 install scripts/install-plane-mcp.sh claude >/dev/null 2>&1; then
+  fail "Python antigo foi aceito"
+fi
+grep -Fq 'Python 3.12 ou superior' "$work_dir/output" || fail "Python antigo não foi avisado"
+[[ ! -s "$log" ]] || fail "instalou ou registrou com Python antigo: $(cat "$log")"
+install scripts/install-plane-mcp.sh claude >/dev/null
+grep -Fq 'claude mcp add' "$log" || fail "ambiente antigo não foi recriado"
 
 # install.sh instala o MCP e o subagente, por link e por cópia.
 : > "$log"
