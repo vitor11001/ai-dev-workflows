@@ -185,8 +185,8 @@ Em Plane hospedado pela empresa, acrescente `PLANE_API_URL` e `PLANE_APP_URL` co
 
 | Ferramenta | O que faz |
 |---|---|
-| `plane_context` | lista projetos e, de cada um, status, labels e membros |
-| `search_issues` | busca por texto, projeto, status ou responsável; cache de 5 minutos |
+| `plane_context` | lista projetos e, de cada um, status, labels, membros e cycles (com andamento) |
+| `search_issues` | busca por texto, projeto, status, responsável ou cycle (nome ou ID da URL); cache de 5 minutos |
 | `get_issue` | lê uma issue em Markdown, com comentários se pedidos |
 | `create_issue`, `update_issue`, `add_comment` | alteram o Plane, sempre com confirmação |
 

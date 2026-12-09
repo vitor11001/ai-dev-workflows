@@ -37,7 +37,7 @@ class PlaneService:
         return cls(PlaneClient.from_config())
 
     def context(self, project: str | None, refresh: bool) -> str:
-        """Projetos do workspace ou os cadastros de um projeto."""
+        """Projetos do workspace ou os cadastros e cycles de um projeto."""
         if refresh:
             self._resolver.refresh()
         if not project:
@@ -46,17 +46,18 @@ class PlaneService:
         states = [f"{item['name']} ({item['group']})" for item in self._resolver.states(found["id"])]
         labels = [item["name"] for item in self._resolver.labels(found["id"])]
         members = [Resolver.member_label(item) for item in self._resolver.members(found["id"])]
+        cycles = [self._cycle_label(item) for item in self._resolver.cycles(found["id"])]
         return (
             f"{found['identifier']}: {found['name']}\nStatus: {self._join(states)}\n"
-            f"Labels: {self._join(labels)}\nMembros: {self._join(members)}"
+            f"Labels: {self._join(labels)}\nMembros: {self._join(members)}\nCycles: {self._join(cycles)}"
         )
 
     def search(
         self, text: str | None, project: str | None, state: str | None, assignee: str | None,
-        limit: int, refresh: bool,
+        limit: int, refresh: bool, cycle: str | None = None,
     ) -> str:
         """Uma linha por issue: ID, título, status e responsáveis."""
-        rows, total = self._index.search(text, project, state, assignee, limit, refresh)
+        rows, total = self._index.search(text, project, state, assignee, limit, refresh, cycle)
         if not rows:
             return "Nenhuma issue encontrada."
         lines = [f"{row.issue_id} | {row.name} | {row.state} | {self._join(row.assignees)}" for row in rows]
@@ -180,6 +181,15 @@ class PlaneService:
     def _names(self, items: list[dict], ids: list[str | None]) -> str:
         names = {item["id"]: item["name"] for item in items}
         return self._join([names.get(item_id, "desconhecido") for item_id in ids])
+
+    @staticmethod
+    def _cycle_label(cycle: dict) -> str:
+        """Nome e andamento do cycle.
+
+        Sem datas: o campo `timezone` do cycle não acompanha o fuso em que as datas foram gravadas
+        (no MONV4, cycles em "UTC" guardam a meia-noite de Brasília), e convertê-las erraria o dia.
+        """
+        return f"{cycle['name']} ({cycle.get('completed_issues') or 0} de {cycle.get('total_issues') or 0} concluídas)"
 
     @staticmethod
     def _join(names: list[str]) -> str:

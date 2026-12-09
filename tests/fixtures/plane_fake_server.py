@@ -30,6 +30,8 @@ class FakePlane(BaseHTTPRequestHandler):
     labels: dict[str, list[dict]] = {}
     members: dict[str, list[dict]] = {}
     comments: dict[str, list[dict]] = {}
+    cycles: dict[str, list[dict]] = {}
+    cycle_items: dict[str, list[str]] = {}
     failures: list[dict] = []
 
     def log_message(self, *args: object) -> None:  # silencia o log padrão no stderr
@@ -127,6 +129,14 @@ class FakePlane(BaseHTTPRequestHandler):
             return
         if route in {"states/", "labels/"}:
             self._reply_page(getattr(self, route.rstrip("/")).get(project_id, []))
+            return
+        if route == "cycles/":
+            self._reply_page(self.cycles.get(project_id, []))
+            return
+        match = re.fullmatch(r"cycles/([\w-]+)/cycle-issues/", route)
+        if match:
+            item_ids = self.cycle_items.get(match.group(1), [])
+            self._reply_page([self.work_items[item_id] for item_id in item_ids])
             return
         if route == "work-items/" and self.command == "GET":
             items = [item for item in self.work_items.values() if item["project"] == project_id]
