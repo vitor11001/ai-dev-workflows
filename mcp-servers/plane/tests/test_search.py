@@ -90,3 +90,19 @@ def test_html_entities_are_searchable(plane, index: IssueIndex) -> None:
     plane.add_issue(1, "x", description_html="<p>P&amp;D</p><p>fim</p>")
     assert search(index, text="p&d fim") == ["PROJ-1"]
     assert search(index, text="dfim") == []
+
+
+def test_cycle_filters_by_name_or_url_id(plane, index: IssueIndex, cycle: dict) -> None:
+    """O cycle vale pelo nome ou pelo ID da URL dele e se soma aos outros filtros."""
+    plane.add_issue(1, "a", assignees=["us-ana"])
+    plane.add_issue(2, "b", assignees=["us-bia"])
+    plane.add_issue(3, "c", assignees=["us-ana"])
+    plane.data.cycle_items[cycle["id"]] = ["proj-uuid-wi-1", "proj-uuid-wi-2"]
+    assert search(index, cycle="nov30-dez13") == ["PROJ-2", "PROJ-1"]
+    assert search(index, project="PROJ", cycle=cycle["id"], assignee="ana") == ["PROJ-1"]
+
+
+def test_unknown_cycle_lists_options(index: IssueIndex, cycle: dict) -> None:
+    """Cycle inexistente dá erro com os nomes válidos."""
+    with pytest.raises(PlaneError, match="Cycle 'dez' não encontrado. Opções: Nov30-Dez13"):
+        search(index, project="PROJ", cycle="dez")
