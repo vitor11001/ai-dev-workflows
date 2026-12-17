@@ -17,6 +17,7 @@ Manter em um lugar só o padrão de código do usuário. As regras ficam em duas
 | `django-drf` | Python | [references/architectures/django-drf.md](references/architectures/django-drf.md) |
 | `fastapi-sqlmodel` | Python | [references/architectures/fastapi-sqlmodel.md](references/architectures/fastapi-sqlmodel.md) |
 | `tauri-nextjs` | Rust e TypeScript | [references/architectures/tauri-nextjs.md](references/architectures/tauri-nextjs.md) |
+| `tauri-vite` | Rust e TypeScript | [references/architectures/tauri-vite.md](references/architectures/tauri-vite.md) |
 
 A skill `tests` define as convenções e ferramentas de teste. O perfil descreve o que verificar em cada camada e aponta para as referências disponíveis.
 
