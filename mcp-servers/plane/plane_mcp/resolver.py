@@ -38,6 +38,10 @@ class Resolver:
         """Membros do projeto."""
         return self._cached(f"projects/{project_id}/members/")
 
+    def cycles(self, project_id: str) -> list[dict]:
+        """Cycles do projeto."""
+        return self._cached(f"projects/{project_id}/cycles/")
+
     def project(self, identifier: str) -> dict:
         """Projeto pelo identificador (ex.: `PROJ`)."""
         return self._find("Projeto", "projects/", identifier, lambda p: [p["identifier"]], lambda p: p["identifier"])
@@ -46,6 +50,11 @@ class Resolver:
         """ID do status pelo nome."""
         path = f"projects/{project_id}/states/"
         return self._find("Status", path, name, lambda s: [s["name"]], lambda s: s["name"])["id"]
+
+    def cycle(self, project_id: str, name: str) -> dict:
+        """Cycle pelo nome ou pelo ID que aparece na URL dele."""
+        path = f"projects/{project_id}/cycles/"
+        return self._find("Cycle", path, name, lambda c: [c["name"], c["id"]], lambda c: c["name"])
 
     def label_ids(self, project_id: str, names: list[str]) -> list[str]:
         """IDs das labels pelos nomes."""

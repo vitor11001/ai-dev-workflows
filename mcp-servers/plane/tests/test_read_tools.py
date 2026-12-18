@@ -18,6 +18,21 @@ def test_context_of_project(call) -> None:
     assert "@" not in text
 
 
+def test_context_lists_cycles(call, cycle: dict) -> None:
+    """Os cycles aparecem com o andamento."""
+    assert "Cycles: Nov30-Dez13 (1 de 3 concluídas)" in call("plane_context", project="proj")
+
+
+def test_search_by_cycle(plane, call, cycle: dict) -> None:
+    """A ferramenta de busca aceita o cycle sem projeto."""
+    plane.add_issue(1, "No cycle", assignees=["us-ana"])
+    plane.add_issue(2, "Fora")
+    plane.data.cycle_items[cycle["id"]] = ["proj-uuid-wi-1"]
+    assert call("search_issues", cycle="Nov30-Dez13").splitlines() == [
+        "Mostrando 1 de 1 issues.", "PROJ-1 | No cycle | A fazer | ana",
+    ]
+
+
 def test_context_refresh(plane, call) -> None:
     """Refresh descarta o cache."""
     call("plane_context")
