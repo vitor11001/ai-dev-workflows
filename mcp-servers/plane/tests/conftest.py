@@ -134,6 +134,14 @@ def second_project(plane: FakeServer) -> dict:
 
 
 @pytest.fixture
+def cycle(plane: FakeServer) -> dict:
+    """Cycle do projeto, com o ID no formato da URL do Plane."""
+    item = {"id": "210c861c-cycle", "name": "Nov30-Dez13", "total_issues": 3, "completed_issues": 1}
+    plane.data.cycles["proj-uuid"] = [item]
+    return item
+
+
+@pytest.fixture
 def call(config_file: Path) -> Callable[..., str]:
     """Chama uma ferramenta pelo protocolo MCP e devolve o texto; erro vira ToolFailure."""
     server = build_server()
