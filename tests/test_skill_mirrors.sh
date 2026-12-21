@@ -33,6 +33,17 @@ for section in '## Mapa de impacto' '## Premissas não verificadas' '## Revisão
   grep -Fq "$section" "$codex_skills/planning/SKILL.md"
 done
 
+# brain acha o second-brain pela variável, segue as regras do AGENTS.md de lá (sem repeti-las)
+# e commita só os arquivos que escreveu, sem push forçado.
+brain="$codex_skills/brain/SKILL.md"
+for text in 'SECOND_BRAIN_DIR' '$SECOND_BRAIN_DIR/AGENTS.md' 'pull --ff-only' 'git -C "$SECOND_BRAIN_DIR" add --' '## Resposta final'; do
+  grep -Fq "$text" "$brain" || { printf 'brain sem: %s\n' "$text" >&2; exit 1; }
+done
+if grep -Fq -- '--force' "$brain" || grep -Fq 'add -A' "$brain"; then
+  printf 'brain com push forçado ou add de tudo\n' >&2
+  exit 1
+fi
+
 # A task escolhe a próxima etapa pelo Status; toda skill do fluxo termina apontando para ela.
 for section in '## Etapas' '## Linha de próximo passo'; do
   grep -Fq "$section" "$codex_skills/task/SKILL.md"

@@ -23,6 +23,7 @@
 - `tests`: cria, refatora e audita testes com o processo comum a qualquer linguagem; referências por linguagem (Python com `pytest`) e por framework (Django com DRF, FastAPI com SQLModel async).
 - `code-review`: revisa diffs, branches e arquivos alterados com foco em bugs, regressões e riscos.
 - `commit`: gera mensagens de commit com base nas alterações atuais.
+- `brain`: registra no journal e nas notas do second-brain (`$SECOND_BRAIN_DIR`) e consulta o que já foi resolvido; commita e dá push sozinha.
 - `onboarding`: analisa e resume a estrutura, arquitetura e convenções do projeto.
 - `standards`: define, consulta e audita o padrão de código, com uma base por linguagem e um perfil por arquitetura (`django-drf`, `fastapi-sqlmodel`, `tauri-nextjs`, `tauri-vite`).
 - `task`: ponto de entrada do fluxo de uma task; lê o `0-sumario.md`, mostra a etapa atual e roda a próxima skill.
