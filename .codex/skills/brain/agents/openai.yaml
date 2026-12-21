@@ -1,0 +1,4 @@
+interface:
+  display_name: "Brain"
+  short_description: "Registra e consulta o journal e as notas do second-brain"
+  default_prompt: "Use $brain para registrar no journal de hoje o que fizemos nesta conversa, seguindo o AGENTS.md do second-brain, e depois fazer commit e push."

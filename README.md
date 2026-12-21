@@ -17,6 +17,7 @@ O repositório mantém dois conjuntos paralelos de skills com o mesmo conteúdo,
 - `.codex/skills/tests`: cria, refatora e audita testes com o processo comum a qualquer linguagem; referências por linguagem (Python com `pytest`) e por framework (Django com DRF, FastAPI com SQLModel async).
 - `.codex/skills/code-review`: revisa branch, diff ou PR com foco em bugs, regressões, segurança, contratos e testes, conferindo o perfil de padrão do projeto, e entrega achados com veredito.
 - `.codex/skills/commit`: gera mensagens de commit com base no diff e no estilo dos commits recentes; só commita quando pedido.
+- `.codex/skills/brain`: registra no journal do dia e nas notas do second-brain, a partir de qualquer pasta, seguindo o `AGENTS.md` de lá, e consulta o que já foi resolvido antes; depois de escrever, faz commit e push no second-brain.
 - `.codex/skills/onboarding`: mapeia e resume um projeto rapidamente.
 - `.codex/skills/standards`: define, consulta e audita o padrão de código, com uma base por linguagem e um perfil por arquitetura (`django-drf`, `fastapi-sqlmodel`, `tauri-nextjs`, `tauri-vite`). Também é a fonte única da linguagem do projeto. A implementação, o plano, os testes e a review leem o perfil (ver "Padrão de código").
 - `.codex/skills/task`: ponto de entrada do fluxo; lê o sumário da task, mostra a etapa atual e roda a próxima skill.
@@ -160,6 +161,7 @@ Fora do fluxo da task:
 | saber quão longe um projeto está do padrão | `standards` (modo auditar) | tabela de diferenças; cada uma aprovada vira task de débito |
 | criar, refatorar ou auditar testes avulsos | `tests` | testes no padrão da linguagem e do framework |
 | gerar a mensagem de commit (ou commitar, se pedir) | `commit` | mensagem no estilo dos commits recentes |
+| registrar no journal, salvar uma nota ou ver se já resolvi algo | `brain` | journal ou nota no second-brain, já commitados e enviados |
 | delegar trabalho mecânico ao Codex (só no Claude Code) | `delegate` | diff do Codex revisado pelo Claude |
 | entender um projeto novo | `onboarding` | resumo de stack, estrutura, comandos e riscos |
 
