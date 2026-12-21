@@ -2,6 +2,7 @@
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SKIP_SECOND_BRAIN=false
 
 chmod_repo_scripts() {
   while IFS= read -r script_file; do
@@ -18,9 +19,39 @@ install_plane_mcp() {
   fi
 }
 
+# Para antes de instalar qualquer coisa se SECOND_BRAIN_DIR, onde as skills guardam as
+# tasks, não estiver definida; o script explica como definir.
+require_second_brain() {
+  if [[ "$SKIP_SECOND_BRAIN" == true ]]; then
+    echo "Second-brain ignorado (--skip-second-brain): as skills não vão achar a pasta das tasks."
+    echo
+    return
+  fi
+
+  if ! "$REPO_DIR/scripts/configure-second-brain.sh" --check; then
+    exit 1
+  fi
+  echo "Second-brain: $SECOND_BRAIN_DIR"
+  echo
+}
+
+# Libera o second-brain na ferramenta. Falha aqui não desfaz a instalação das skills.
+configure_second_brain() {
+  local target="$1"
+
+  if [[ "$SKIP_SECOND_BRAIN" == true ]]; then
+    return
+  fi
+
+  if ! "$REPO_DIR/scripts/configure-second-brain.sh" "$target"; then
+    echo "Second-brain não foi liberado no $target; corrija o erro acima e rode scripts/configure-second-brain.sh $target." >&2
+  fi
+}
+
 run_copy() {
   local target="$1"
   "$REPO_DIR/scripts/install-copy.sh" "$target"
+  configure_second_brain "$target"
   install_plane_mcp "$target"
 }
 
@@ -47,6 +78,7 @@ run_symlink() {
   local target="$1"
   "$REPO_DIR/scripts/install-symlink.sh" "$target"
   enable_git_hooks
+  configure_second_brain "$target"
   install_plane_mcp "$target"
 }
 
@@ -84,28 +116,38 @@ run_mode() {
   esac
 }
 
-handle_flag() {
-  case "$1" in
-    --copy-codex) run_mode copy codex ;;
-    --copy-claude) run_mode copy claude ;;
-    --copy-all) run_mode copy all ;;
-    --symlink-codex) run_mode symlink codex ;;
-    --symlink-claude) run_mode symlink claude ;;
-    --symlink-all) run_mode symlink all ;;
-    *)
-      echo "Flag invalida: $1" >&2
-      echo "Use uma das flags:" >&2
-      echo "  --copy-codex     --copy-claude     --copy-all" >&2
-      echo "  --symlink-codex  --symlink-claude  --symlink-all" >&2
-      exit 1
-      ;;
-  esac
+invalid_flag() {
+  echo "Flag invalida: $1" >&2
+  echo "Use uma das flags:" >&2
+  echo "  --copy-codex     --copy-claude     --copy-all" >&2
+  echo "  --symlink-codex  --symlink-claude  --symlink-all" >&2
+  echo "e, se quiser, --skip-second-brain" >&2
+  exit 1
 }
 
-chmod_repo_scripts
+MODE=""
+TARGET=""
+for arg in "$@"; do
+  case "$arg" in
+    --skip-second-brain) SKIP_SECOND_BRAIN=true ;;
+    --copy-codex | --copy-claude | --copy-all | --symlink-codex | --symlink-claude | --symlink-all)
+      if [[ -n "$MODE" ]]; then
+        echo "Use apenas uma flag de instalacao." >&2
+        exit 1
+      fi
+      MODE="${arg#--}"
+      TARGET="${MODE#*-}"
+      MODE="${MODE%%-*}"
+      ;;
+    *) invalid_flag "$arg" ;;
+  esac
+done
 
-if [[ $# -gt 0 ]]; then
-  handle_flag "$1"
+chmod_repo_scripts
+require_second_brain
+
+if [[ -n "$MODE" ]]; then
+  run_mode "$MODE" "$TARGET"
   exit 0
 fi
 
