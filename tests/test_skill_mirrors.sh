@@ -144,6 +144,21 @@ if grep -rn --include='*.md' --include='*.yaml' 'tmp/tasks' "$codex_skills" "$cl
   exit 1
 fi
 
+# A ui revisa pelo uso da tela: só relata, exige prova, nunca usa dados reais e declara o que
+# não verificou. As 12 perguntas ficam no SKILL.md e cada referência citada precisa existir.
+ui="$codex_skills/ui"
+for text in 'Esta skill só relata' '**Dados reais nunca.**' '## Gate de qualidade' '## Inventário' '**Não verificado:**' 'tasks.py dir' '0-sumario.md'; do
+  grep -Fq "$text" "$ui/SKILL.md" || { printf 'ui sem: %s\n' "$text" >&2; exit 1; }
+done
+for number in {1..12}; do
+  grep -Fq "| $number | " "$ui/SKILL.md" || { printf 'ui sem a pergunta %s\n' "$number" >&2; exit 1; }
+  grep -rFq "## $number. " "$ui/references" || { printf 'ui sem referência da pergunta %s\n' "$number" >&2; exit 1; }
+done
+for reference_name in behavior.md accessibility.md platforms/desktop-tauri.md; do
+  [[ -f "$ui/references/$reference_name" ]] || { printf 'ui sem a referência %s\n' "$reference_name" >&2; exit 1; }
+  grep -Fq "references/$reference_name" "$ui/SKILL.md"
+done
+
 # issue pergunta antes de publicar e as skills usam o MCP do Plane, o único cliente do repositório.
 grep -Fq 'Publico no Plane?' "$codex_skills/issue/SKILL.md"
 grep -Fq '`create_issue`' "$codex_skills/issue/SKILL.md" || { printf 'issue não publica pelo MCP\n' >&2; exit 1; }

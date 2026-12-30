@@ -24,6 +24,7 @@ O repositório mantém dois conjuntos paralelos de skills com o mesmo conteúdo,
 - `.codex/skills/investigate`: investiga uma demanda (bug, hotfix, feature, melhoria ou débito) e registra o estado atual do código e o sumário na pasta da task.
 - `.codex/skills/issue`: redige a issue da task a partir da investigação e publica no Plane quando confirmado (pelo MCP do Plane).
 - `.codex/skills/planning`: planeja a implementação da task: mapa de impacto, testes e andamento, com uma branch e um PR por task.
+- `.codex/skills/ui`: revisa a interface usando a tela de verdade, com 12 perguntas sobre comportamento, estados, teclado, contraste e tamanho mínimo. Só relata, com prova; gosto visual fica fora.
 
 ### `.claude/`
 
@@ -159,6 +160,7 @@ Fora do fluxo da task:
 |---|---|---|
 | definir ou ajustar o padrão de um tipo de projeto | `standards` (modo definir) | perfil em `standards/references/architectures/` |
 | saber quão longe um projeto está do padrão | `standards` (modo auditar) | tabela de diferenças; cada uma aprovada vira task de débito |
+| saber se uma tela está boa de usar | `ui` | achados com prova, por prioridade; a `implement` corrige os aprovados |
 | criar, refatorar ou auditar testes avulsos | `tests` | testes no padrão da linguagem e do framework |
 | gerar a mensagem de commit (ou commitar, se pedir) | `commit` | mensagem no estilo dos commits recentes |
 | registrar no journal, salvar uma nota ou ver se já resolvi algo | `brain` | journal ou nota no second-brain, já commitados e enviados |

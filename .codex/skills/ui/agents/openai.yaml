@@ -1,0 +1,4 @@
+interface:
+  display_name: "UI"
+  short_description: "Revisa a interface usando a tela, com foco em comportamento e prova"
+  default_prompt: "Use $ui para revisar a interface deste app: perda de trabalho, ação sem volta, mensagens contraditórias, estados, teclado, contraste e conteúdo cortado."

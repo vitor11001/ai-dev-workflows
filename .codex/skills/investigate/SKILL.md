@@ -83,6 +83,7 @@ Todo arquivo começa com número e hífen, na ordem de criação; o nome diz o p
 | `N-plano-implementacao.md` | `planning` |
 | `N-exemplo-<assunto>.md` | `planning`, para apoiar uma decisão |
 | `N-code-review.md` | `code-review` (um arquivo por rodada de revisão) |
+| `N-revisao-ui.md` | `ui` |
 | `N-pr-body.md` | `pr` |
 | `N-matriz-testes.md` | `tests`, quando monta a matriz de cenários |
 | `codex/` | `delegate` (só no Claude): briefing, relatórios e eventos de cada delegação. É rascunho de trabalho, sem número; o resultado vai para o sumário |

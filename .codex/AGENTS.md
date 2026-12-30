@@ -30,3 +30,4 @@
 - `investigate`: investiga uma demanda (bug, hotfix, feature, melhoria ou débito) e registra o estado atual do código e o sumário na pasta da task.
 - `issue`: redige a issue da task a partir da investigação e publica no Plane quando confirmado.
 - `planning`: planeja a implementação da task (mapa de impacto, testes e andamento, com um PR por task).
+- `ui`: revisa a interface usando a tela de verdade (perda de trabalho, ação sem volta, estados, teclado, contraste e corte no tamanho mínimo); só relata, com prova.
